@@ -1,0 +1,268 @@
+halaman=1 | artikel_terkumpul=10
+halaman=2 | artikel_terkumpul=20
+halaman=3 | artikel_terkumpul=30
+halaman=4 | artikel_terkumpul=40
+halaman=5 | artikel_terkumpul=50
+halaman=6 | artikel_terkumpul=60
+halaman=7 | artikel_terkumpul=70
+halaman=8 | artikel_terkumpul=80
+halaman=9 | artikel_terkumpul=90
+halaman=10 | artikel_terkumpul=100
+halaman=11 | artikel_terkumpul=110
+halaman=12 | artikel_terkumpul=120
+halaman=13 | artikel_terkumpul=123
+halaman=14 | artikel_terkumpul=123
+halaman=15 | artikel_terkumpul=130
+halaman=16 | artikel_terkumpul=140
+halaman=17 | artikel_terkumpul=150
+halaman=18 | artikel_terkumpul=160
+halaman=19 | artikel_terkumpul=170
+halaman=20 | artikel_terkumpul=180
+halaman=21 | artikel_terkumpul=187
+halaman=22 | artikel_terkumpul=188
+halaman=23 | artikel_terkumpul=196
+halaman=24 | artikel_terkumpul=198
+halaman=25 | artikel_terkumpul=208
+halaman=26 | artikel_terkumpul=218
+halaman=27 | artikel_terkumpul=227
+halaman=28 | artikel_terkumpul=232
+halaman=29 | artikel_terkumpul=238
+halaman=30 | artikel_terkumpul=248
+halaman=31 | artikel_terkumpul=258
+halaman=32 | artikel_terkumpul=263
+halaman=33 | artikel_terkumpul=270
+halaman=34 | artikel_terkumpul=275
+halaman=35 | artikel_terkumpul=280
+halaman=36 | artikel_terkumpul=280
+halaman=37 | artikel_terkumpul=280
+halaman=38 | artikel_terkumpul=288
+halaman=39 | artikel_terkumpul=298
+halaman=40 | artikel_terkumpul=308
+halaman=41 | artikel_terkumpul=318
+halaman=42 | artikel_terkumpul=328
+halaman=43 | artikel_terkumpul=337
+halaman=44 | artikel_terkumpul=347
+halaman=45 | artikel_terkumpul=357
+halaman=46 | artikel_terkumpul=362
+halaman=47 | artikel_terkumpul=367
+halaman=48 | artikel_terkumpul=372
+halaman=49 | artikel_terkumpul=377
+halaman=50 | artikel_terkumpul=377
+halaman=51 | artikel_terkumpul=377
+halaman=52 | artikel_terkumpul=377
+halaman=53 | artikel_terkumpul=377
+halaman=54 | artikel_terkumpul=377
+halaman=55 | artikel_terkumpul=377
+halaman=56 | artikel_terkumpul=377
+halaman=57 | artikel_terkumpul=381
+halaman=58 | artikel_terkumpul=390
+halaman=59 | artikel_terkumpul=399
+halaman=60 | artikel_terkumpul=404
+halaman=61 | artikel_terkumpul=409
+halaman=62 | artikel_terkumpul=410
+halaman=63 | artikel_terkumpul=413
+halaman=64 | artikel_terkumpul=418
+halaman=65 | artikel_terkumpul=427
+halaman=66 | artikel_terkumpul=431
+halaman=67 | artikel_terkumpul=434
+halaman=68 | artikel_terkumpul=435
+halaman=69 | artikel_terkumpul=443
+halaman=70 | artikel_terkumpul=453
+halaman=71 | artikel_terkumpul=463
+halaman=72 | artikel_terkumpul=473
+halaman=73 | artikel_terkumpul=480
+halaman=74 | artikel_terkumpul=483
+halaman=75 | artikel_terkumpul=484
+halaman=76 | artikel_terkumpul=484
+halaman=77 | artikel_terkumpul=484
+halaman=78 | artikel_terkumpul=484
+halaman=79 | artikel_terkumpul=494
+halaman=80 | artikel_terkumpul=494
+total_artikel=494 | sudah_ada_di_cache=0
+1/494 | ok | 10.30865/json.v7i3.9507
+2/494 | ok | 10.30865/json.v7i3.9526
+3/494 | ok | 10.30865/json.v7i3.9538
+4/494 | ok | 10.30865/json.v7i3.9539
+5/494 | ok | 10.30865/json.v7i3.9544
+6/494 | ok | 10.30865/json.v7i3.9572
+7/494 | sebagian | 10.30865/json.v7i3.9577
+8/494 | ok | 10.30865/json.v7i3.9580
+9/494 | ok | 10.30865/json.v7i3.9587
+10/494 | ok | 10.30865/json.v7i3.9591
+11/494 | sebagian | 10.30865/json.v7i3.9598
+12/494 | ok | 10.30865/json.v7i3.9607
+13/494 | ok | 10.30865/json.v7i3.9612
+14/494 | sebagian | 10.30865/json.v7i3.9619
+15/494 | sebagian | 10.30865/json.v7i3.9637
+16/494 | ok | 10.30865/json.v7i3.9641
+17/494 | ok | 10.30865/json.v7i3.9648
+18/494 | ok | 10.30865/json.v7i3.9654
+19/494 | ok | 10.30865/json.v7i3.9661
+20/494 | ok | 10.30865/json.v7i3.9666
+21/494 | ok | 10.30865/json.v7i3.9667
+22/494 | sebagian | 10.30865/json.v7i3.9676
+23/494 | ok | 10.30865/json.v7i4.9632
+24/494 | sebagian | 10.30865/json.v7i4.9679
+25/494 | ok | 10.30865/json.v7i4.9685
+26/494 | ok | 10.30865/json.v7i4.9687
+27/494 | ok | 10.30865/json.v7i4.9690
+28/494 | ok | 10.30865/json.v7i4.9696
+29/494 | ok | 10.30865/json.v7i4.9699
+30/494 | ok | 10.30865/json.v7i4.9704
+31/494 | ok | 10.30865/json.v7i4.9708
+32/494 | ok | 10.30865/json.v7i4.9711
+33/494 | ok | 10.30865/json.v7i4.9719
+34/494 | ok | 10.30865/json.v7i4.9722
+35/494 | ok | 10.30865/json.v7i4.9725
+36/494 | ok | 10.30865/json.v7i4.9727
+37/494 | ok | 10.30865/json.v7i4.9734
+38/494 | ok | 10.30865/json.v7i4.9735
+39/494 | ok | 10.30865/json.v7i4.9745
+40/494 | ok | 10.30865/json.v7i4.9767
+41/494 | ok | 10.30865/json.v7i4.9768
+42/494 | ok | 10.30865/json.v7i4.9769
+43/494 | ok | 10.30865/json.v7i4.9774
+44/494 | sebagian | 10.30865/json.v7i4.9777
+45/494 | sebagian | 10.30865/json.v7i4.9785
+46/494 | ok | 10.30865/json.v7i4.9786
+47/494 | ok | 10.30865/json.v7i4.9797
+48/494 | ok | -
+49/494 | ok | 10.30865/json.v7i4.9817
+50/494 | sebagian | 10.30865/json.v7i4.9818
+51/494 | ok | 10.30865/json.v7i4.9824
+52/494 | ok | 10.30865/json.v7i4.9830
+53/494 | ok | 10.30865/json.v7i4.9831
+54/494 | ok | 10.30865/json.v7i4.9832
+55/494 | ok | 10.30865/json.v7i4.9852
+56/494 | ok | 10.30865/json.v7i4.9864
+57/494 | ok | 10.30865/json.v7i4.9873
+58/494 | ok | 10.30865/json.v7i4.9875
+59/494 | ok | 10.30865/json.v7i4.9887
+60/494 | sebagian | 10.30865/json.v7i4.9903
+61/494 | sebagian | -
+62/494 | sebagian | 10.30865/json.v7i4.9943
+63/494 | sebagian | 10.30865/json.v7i4.9947
+64/494 | sebagian | -
+65/494 | ok | 10.30865/json.v7i3.9378
+66/494 | ok | 10.30865/json.v7i3.9390
+67/494 | sebagian | 10.30865/json.v7i3.9399
+68/494 | ok | 10.30865/json.v7i3.9432
+69/494 | ok | 10.30865/json.v7i3.9433
+70/494 | ok | 10.30865/json.v7i3.9458
+71/494 | ok | 10.30865/json.v7i3.9464
+72/494 | ok | 10.30865/json.v7i3.9468
+73/494 | ok | 10.30865/json.v7i3.9469
+74/494 | ok | 10.30865/json.v7i3.9475
+75/494 | ok | 10.30865/json.v7i3.9486
+76/494 | ok | 10.30865/json.v7i3.9491
+77/494 | ok | 10.30865/json.v7i3.9496
+78/494 | ok | 10.30865/json.v7i3.9497
+79/494 | ok | 10.30865/json.v7i2.9389
+80/494 | ok | 10.30865/json.v7i2.9394
+81/494 | ok | 10.30865/json.v7i2.9403
+82/494 | sebagian | 10.30865/json.v7i2.9495
+83/494 | ok | 10.30865/json.v7i1.8320
+84/494 | ok | 10.30865/json.v6i3.8532
+85/494 | ok | 10.30865/json.v6i4.8553
+86/494 | ok | 10.30865/json.v6i4.8563
+87/494 | ok | 10.30865/json.v6i3.8605
+88/494 | ok | 10.30865/json.v6i3.8606
+89/494 | ok | 10.30865/json.v6i4.8614
+90/494 | ok | 10.30865/json.v6i4.8616
+91/494 | ok | 10.30865/json.v6i4.8630
+92/494 | ok | 10.30865/json.v6i4.8645
+93/494 | ok | 10.30865/json.v6i4.8657
+94/494 | ok | 10.30865/json.v6i4.8662
+95/494 | sebagian | 10.30865/json.v6i4.8669
+96/494 | ok | 10.30865/json.v6i4.8677
+97/494 | ok | 10.30865/json.v6i4.8690
+98/494 | ok | 10.30865/json.v6i4.8698
+99/494 | sebagian | 10.30865/json.v6i4.8702
+100/494 | ok | 10.30865/json.v7i1.8750
+101/494 | ok | 10.30865/json.v6i4.8805
+102/494 | ok | 10.30865/json.v6i3.8812
+103/494 | ok | 10.30865/json.v6i3.8813
+104/494 | ok | 10.30865/json.v6i4.8831
+105/494 | ok | 10.30865/json.v7i1.8832
+106/494 | ok | 10.30865/json.v7i1.8847
+107/494 | ok | 10.30865/json.v7i1.8849
+108/494 | sebagian | 10.30865/json.v7i1.8867
+109/494 | ok | 10.30865/json.v7i1.8877
+110/494 | ok | 10.30865/json.v7i1.8926
+111/494 | ok | 10.30865/json.v7i1.8929
+112/494 | sebagian | 10.30865/json.v7i1.8932
+113/494 | sebagian | 10.30865/json.v7i1.8940
+114/494 | ok | 10.30865/json.v7i1.8946
+115/494 | ok | 10.30865/json.v6i4.8948
+116/494 | ok | 10.30865/json.v7i1.8954
+117/494 | ok | 10.30865/json.v7i1.8990
+118/494 | ok | 10.30865/json.v7i1.8995
+119/494 | sebagian | 10.30865/json.v7i1.9012
+120/494 | ok | 10.30865/json.v7i1.9025
+121/494 | ok | 10.30865/json.v7i1.9038
+122/494 | sebagian | 10.30865/json.v7i1.9069
+123/494 | sebagian | 10.30865/json.v7i1.9071
+124/494 | sebagian | 10.30865/json.v6i4.8224
+125/494 | ok | -
+126/494 | ok | 10.30865/json.v7i1.9055
+127/494 | sebagian | 10.30865/json.v7i1.9070
+128/494 | sebagian | 10.30865/json.v7i2.8925
+129/494 | ok | 10.30865/json.v7i2.8973
+130/494 | sebagian | 10.30865/json.v7i2.8974
+131/494 | ok | 10.30865/json.v7i2.8985
+132/494 | sebagian | 10.30865/json.v7i2.9001
+133/494 | ok | 10.30865/json.v7i2.9007
+134/494 | ok | 10.30865/json.v7i2.9022
+135/494 | ok | 10.30865/json.v7i2.9028
+136/494 | ok | 10.30865/json.v7i2.9032
+137/494 | ok | 10.30865/json.v7i2.9065
+138/494 | ok | 10.30865/json.v7i2.9081
+139/494 | ok | 10.30865/json.v7i2.9094
+140/494 | ok | 10.30865/json.v7i2.9113
+141/494 | ok | 10.30865/json.v7i2.9119
+142/494 | ok | 10.30865/json.v7i2.9136
+143/494 | ok | 10.30865/json.v7i2.9151
+144/494 | ok | 10.30865/json.v7i2.9155
+145/494 | ok | -
+146/494 | ok | 10.30865/json.v7i2.9158
+147/494 | ok | 10.30865/json.v7i2.9159
+148/494 | ok | 10.30865/json.v7i2.9160
+149/494 | ok | 10.30865/json.v7i2.9161
+150/494 | ok | 10.30865/json.v7i2.9169
+151/494 | ok | 10.30865/json.v7i2.9170
+152/494 | ok | 10.30865/json.v7i2.9171
+153/494 | ok | -
+154/494 | ok | 10.30865/json.v7i2.9173
+155/494 | ok | 10.30865/json.v7i2.9227
+156/494 | sebagian | 10.30865/json.v7i2.9241
+157/494 | ok | 10.30865/json.v7i2.9258
+158/494 | ok | 10.30865/json.v7i2.9299
+159/494 | ok | 10.30865/json.v7i2.9303
+160/494 | ok | 10.30865/json.v7i2.9305
+161/494 | sebagian | 10.30865/json.v7i2.9306
+162/494 | sebagian | 10.30865/json.v7i2.9307
+163/494 | ok | 10.30865/json.v7i2.9308
+164/494 | ok | 10.30865/json.v7i2.9312
+165/494 | ok | 10.30865/json.v7i2.9315
+166/494 | ok | -
+167/494 | ok | 10.30865/json.v7i2.9321
+168/494 | ok | 10.30865/json.v7i2.9326
+169/494 | ok | 10.30865/json.v7i2.9352
+170/494 | ok | 10.30865/json.v7i2.9359
+171/494 | ok | 10.30865/json.v7i2.9367
+172/494 | ok | 10.30865/json.v7i2.9370
+173/494 | sebagian | 10.30865/json.v7i2.9372
+174/494 | ok | 10.30865/json.v7i2.9382
+175/494 | sebagian | 10.30865/json.v7i2.9384
+176/494 | sebagian | 10.30865/json.v5i3.7449
+177/494 | sebagian | 10.30865/json.v5i3.7475
+178/494 | sebagian | 10.30865/json.v5i3.7569
+179/494 | sebagian | 10.30865/json.v5i3.6684
+180/494 | sebagian | 10.30865/json.v5i3.7509
+181/494 | sebagian | 10.30865/json.v5i3.6964
+182/494 | sebagian | 10.30865/json.v5i3.7499
+183/494 | sebagian | 10.30865/json.v5i3.7553
+184/494 | sebagian | 10.30865/json.v5i3.6974
+185/494 | sebagian | 10.30865/json.v5i3.7510
+186/494 | sebagian | 10.30865/json.v5i3.7563
+187/494 | sebagian | 10.30865/json.v5i3.7264

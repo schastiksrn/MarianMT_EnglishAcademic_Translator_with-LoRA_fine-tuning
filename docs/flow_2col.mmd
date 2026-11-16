@@ -1,0 +1,43 @@
+flowchart TD
+    subgraph T1["TAHAP 1 - Bangun korpus paralel"]
+        direction TB
+        A1([Mulai]) --> A2[Harvest abstrak SINTA] --> A3[Bersihkan teks]
+        A3 --> A4[Pecah per kalimat] --> A5[Hitung skor alignment]
+        A5 --> A6{Skor memadai?}
+        A6 -->|Tidak| A7[Buang pasangan]
+        A6 -->|Ya| A8[Filter QC] --> A9[Split by paper]
+        A9 --> A10[(train.csv)]
+        A9 --> A11[(dev.csv)]
+        A9 --> A12[(test.csv)]
+    end
+
+    subgraph T2["TAHAP 2 - Evaluasi baseline"]
+        direction TB
+        B1[Load MarianMT] --> B2[Terjemahkan test.csv]
+        B2 --> B3[Hitung BLEU chrF COMET] --> B4[(Skor baseline)]
+    end
+
+    subgraph T3["TAHAP 3 - Fine-tuning"]
+        direction TB
+        C1[Load train dan dev] --> C2[Latih model] --> C3{chrF dev naik?}
+        C3 -->|Ya| C4[Lanjut epoch] --> C2
+        C3 -->|Tidak| C5[Early stopping] --> C6[(Model fine-tuned)]
+    end
+
+    subgraph T4["TAHAP 4 - Evaluasi akhir"]
+        direction TB
+        D1[Load model fine-tuned] --> D2[Terjemahkan test.csv]
+        D2 --> D3[Hitung skor akhir] --> D4[(Skor model baru)]
+    end
+
+    subgraph T5["TAHAP 5 - Analisis"]
+        direction TB
+        E1[Bandingkan Tahap 2 vs 4] --> E2[Uji signifikansi]
+        E2 --> E3[Ukur akurasi istilah] --> E4[Penilaian manusia] --> E5([Laporan])
+    end
+
+    A12 --> T2
+    A10 --> T3
+    A11 --> T3
+    C6 --> T4
+    T4 --> T5

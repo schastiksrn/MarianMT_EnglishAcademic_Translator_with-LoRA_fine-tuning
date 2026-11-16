@@ -1,0 +1,6 @@
+﻿pair_id,paper_id,subdomain,sent_idx,source_en,target_id
+d001,p001,informatika,1,"This study proposes a LoRA-based fine-tuning approach to improve terminology consistency.","Penelitian ini mengusulkan pendekatan fine-tuning berbasis LoRA untuk meningkatkan konsistensi terminologi."
+d002,p001,informatika,2,"We collected 100 papers from Indonesian journals and aligned 1,000 sentence pairs.","Kami mengumpulkan 100 paper dari jurnal Indonesia dan menyelaraskan 1.000 pasangan kalimat."
+d003,p002,informatika,1,"The model achieves a higher chrF score than the zero-shot baseline.","Model tersebut memperoleh skor chrF yang lebih tinggi dibandingkan baseline zero-shot."
+d004,p002,informatika,2,"Experimental results show that domain adaptation reduces terminology errors.","Hasil eksperimen menunjukkan bahwa adaptasi domain menurunkan kesalahan terminologi."
+d005,p003,informatika,1,"Future work should evaluate the approach on document-level translation.","Penelitian selanjutnya perlu mengevaluasi pendekatan ini pada terjemahan tingkat dokumen."

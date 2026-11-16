@@ -1,0 +1,53 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "1. Evaluasi baseline (dummy)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "src.evaluate",
+      "cwd": "${workspaceFolder}",
+      "args": [
+        "--test", "data/processed/test_dummy.csv",
+        "--model", "Helsinki-NLP/opus-mt-en-id",
+        "--out", "results/smoke",
+        "--limit", "5"
+      ],
+      "console": "integratedTerminal",
+      "justMyCode": false
+    },
+    {
+      "name": "2. Evaluasi baseline (test.csv)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "src.evaluate",
+      "cwd": "${workspaceFolder}",
+      "args": [
+        "--test", "data/processed/test.csv",
+        "--model", "Helsinki-NLP/opus-mt-en-id",
+        "--out", "results/baseline_marian"
+      ],
+      "console": "integratedTerminal",
+      "justMyCode": false
+    },
+    {
+      "name": "3. Scraper (3 artikel)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "src.scrape_sinta",
+      "cwd": "${workspaceFolder}",
+      "args": ["--limit", "3"],
+      "console": "integratedTerminal",
+      "justMyCode": false
+    },
+    {
+      "name": "4. Test parser",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/tests/test_extract.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": false
+    }
+  ]
+}
