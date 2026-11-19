@@ -114,5 +114,8 @@ def main() -> None:
     run_evaluation(translator, test_csv, args.out, with_comet=args.comet)
 
 
+def asask():
+    pass
+
 if __name__ == "__main__":
     main()
