@@ -113,8 +113,5 @@ def main() -> None:
     translator = MarianTranslator(args.model)
     run_evaluation(translator, test_csv, args.out, with_comet=args.comet)
 
-
-
-
 if __name__ == "__main__":
     main()
