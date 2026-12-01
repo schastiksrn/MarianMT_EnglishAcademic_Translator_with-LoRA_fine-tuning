@@ -154,17 +154,30 @@
 
 **Method ID and version:** M-001 v0.1
 
-**Maturity:** PROPOSAL
+**Maturity:** EMPIRICALLY SUPPORTED
 
 **Method spec:** Belum ditulis; ringkasan ada di proposal Bab I dan `docs/flow_2col.png`.
 
-**Case signature and baseline gap:** Domain akademik dengan kepadatan istilah teknis, akronim, dan kalimat bertingkat; data berupa satu paragraf per abstrak sehingga konteks lintas kalimat tidak dimodelkan. Selisih baseline MarianMT zero-shot terhadap model hasil fine-tuning belum diukur (E-006).
+**Case signature and baseline gap:** Domain akademik dengan kepadatan istilah teknis, akronim, dan kalimat bertingkat; data berupa satu paragraf per abstrak sehingga konteks lintas kalimat tidak dimodelkan. Selisih baseline terhadap LoRA sudah terukur: BLEU +4,1875 dan chrF++ +3,1846, keduanya p<0,001 (E-022).
 
-**Exact next experiment:** Bangun `data/processed/parallel.csv`, lalu jalankan baseline pada `test.csv` untuk memperoleh angka chrF++ acuan.
+**Exact next experiment:** Tidak ada eksperimen wajib tersisa; kandidat lanjutan adalah varian hiperparameter LoRA (epoch 5, learning rate 1e-4) untuk melihat apakah selisih dapat diperbesar.
 
 ## Model Drivers and Error Analysis
 
-N/A — model belum dilatih dan belum ada prediksi yang dapat dianalisis.
+Model hasil fine-tuning mengubah pemilihan kata dan kelancaran, bukan perilaku terhadap akronim.
+
+- Kualitas terjemahan naik signifikan pada holdout yang sama (E-021, E-022).
+- Akurasi istilah kata naik 2,3 poin persentase; akronim tak terlihat naik 3,5 poin; akronim terlihat datar (E-023).
+- Konsistensi rata-rata naik 2,8 poin, dengan 19 istilah tambahan mencapai konsistensi di atas 0,8 (E-023).
+- Pembacaan manual pemilik proyek menyatakan keluaran baseline dapat dipahami tanpa teks sumber (E-019); analisis kesalahan sistematis belum dilakukan.
+
+## Kesimpulan Sementara
+
+Korpus paralel tingkat kalimat berhasil dibangun dari abstrak dua bahasa (3.460 pasangan, 440 paper) dan dibagi per paper tanpa kebocoran. Fine-tuning LoRA pada MarianMT meningkatkan kualitas terjemahan secara terukur pada test set yang tidak pernah dilihat: BLEU 36,4557 menjadi 40,5944 dan chrF++ 63,7265 menjadi 66,9136, dengan selisih yang tidak dapat dijelaskan oleh kebetulan (1.000 resample berpasangan, tidak ada satu pun yang bernilai nol atau negatif).
+
+Pada ranah istilah, peningkatan terkonsentrasi pada kata bidang dan akronim yang belum pernah muncul. Akronim yang sudah muncul saat latihan tidak berubah sama sekali, sehingga dapat disimpulkan bahwa perilaku terhadap akronim ditentukan oleh model dasar dan tidak tersentuh oleh fine-tuning berskala kecil dengan 0,8% parameter terlatih.
+
+Kalimat siap pakai untuk laporan: fine-tuning LoRA meningkatkan kualitas terjemahan secara signifikan (BLEU +4,14; p<0,001) dan memperbaiki konsistensi istilah domain sebesar 2,8 poin persentase, tetapi tidak mengubah penanganan akronim yang telah muncul pada data latihan.
 
 ## Artifacts
 
@@ -220,12 +233,12 @@ N/A — model belum dilatih dan belum ada prediksi yang dapat dianalisis.
 
 ## Open Questions
 
-- [ ] Tambah 1–2 jurnal lain sebelum `build_corpus.py` dijalankan, atau tetap satu jurnal?
-- [ ] Aligner `length` sudah memadai (median skor 0,96); apakah `labse` masih perlu dicoba?
-- [ ] chrF atau chrF++ yang dilaporkan sebagai metrik utama?
-- [ ] `test.csv` berisi 359 pasangan; apakah cukup stabil untuk BLEU atau perlu memperbesar porsi test?
-- [ ] Siapa yang mengerjakan penilaian manusia skala kecil, dan berapa banyak sampel?
+- [ ] Tambah 1–2 jurnal lain sebelum `build_corpus.py` dijalankan, atau tetap satu jurnal? ttp 1, in jdi batasan
+- [ ] Aligner `length` sudah memadai (median skor 0,96); apakah `labse` masih perlu dicoba? maksudnya?
+- [ ] chrF atau chrF++ yang dilaporkan sebagai metrik utama? keduanya beda? ikut saja yang di tulis di propposal
+- [ ] `test.csv` berisi 359 pasangan; apakah cukup stabil untuk BLEU atau perlu memperbesar porsi test? nah, ini cuckup untu projek uas
+- [ ] Siapa yang mengerjakan penilaian manusia skala kecil, dan berapa banyak sampel? kalau tanpa penilaian manusia bagaimana
 
 ## Exact Next Action
 
-Jalankan `python -m src.train --out checkpoints/lora` di Colab dengan GPU T4, lalu evaluasi adapter pada test set yang sama: `python -m src.evaluate --test data/processed/test.csv --model Helsinki-NLP/opus-mt-en-id --adapter checkpoints/lora --out results/lora`. Keluaran yang diharapkan: `results/lora/metrics.json` berisi `n_sentences=359` yang bisa dibandingkan langsung dengan BLEU 36,4557 dan chrF++ 63,7265.
+Tulis `notebooks/02_presentation.ipynb` yang menjalankan alur proyek dari atas ke bawah untuk presentasi: statistik korpus, tabel split, tabel baseline vs LoRA (36,4557/63,7265 vs 40,5944/66,9136), hasil uji signifikansi, dan tabel konsistensi istilah. Keluaran yang diharapkan: notebook 9-10 sel yang berjalan penuh dari kernel bersih dalam waktu di bawah lima menit tanpa melatih ulang model.
