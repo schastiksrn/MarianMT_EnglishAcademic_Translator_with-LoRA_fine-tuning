@@ -1,7 +1,7 @@
 # Project State: UAS Pemrosesan Teks — Korpus Paralel EN–ID dan Fine-tuning LoRA MarianMT
 
 **Schema version:** 1.1
-**Last updated:** 2026-11-22
+**Last updated:** 2026-12-01
 **Status:** In Progress
 **Current phase:** Tahap 2 — pembangunan korpus paralel tingkat kalimat
 **Project type:** MIXED
@@ -30,14 +30,14 @@
 | `data/raw/abstracts.csv` | 488 baris; satu baris = satu paper (judul, abstrak EN, abstrak ID, doi, url, status, catatan) | Terbitan jurnal target, rentang tahun belum diinventaris | Public (artikel terbuka) | Sudah dibuka dan diaudit (E-001, E-002, E-003) |
 | `data/raw/articles.jsonl` | Cache hasil scraping; satu record = satu paper beserta teks halaman | Sama dengan di atas | Public | Sudah dibuka; jangan diedit manual |
 | `data/processed/test_dummy.csv` | 5 baris sintetis untuk uji pipeline evaluasi | Tidak berlaku | Sintetis | Sudah dibuat, isi bukan data nyata |
-| `data/processed/parallel.csv` | Belum ada; target keluaran Tahap 2 | Tidak berlaku | Public | Not created |
+| `data/processed/parallel.csv` | 3.460 baris; satu baris = satu pasangan kalimat sejajar, grain `paper_id` + `sent_idx` | Terbitan jurnal target | Public | Sudah dibangun dan diperiksa (E-009, E-010, E-011) |
 
 ## Progress
 
 | Stage | Status | Evidence / Cell | Notes |
 |---|---|---|---|
 | Planning | Done | Proposal Bab I 1.1–1.4; `docs/flow_2col.png` | Abstrak sengaja dikosongkan; Bab II–III belum ditulis |
-| Data quality and preparation | In Progress | E-001, E-002, E-003 | Scraping selesai dan diaudit; `build_corpus.py` belum ada |
+| Data quality and preparation | In Progress | E-001, E-002, E-003, E-007, E-009 | Korpus paralel sudah jadi (3.460 pasangan); `split_data.py` belum ada |
 | EDA or statistical analysis | Not started | NONE | Distribusi panjang kalimat dan cakupan istilah belum diukur |
 | Feature engineering | N/A | NONE | Bukan tugas tabular |
 | Modeling and validation | Not started | `src/evaluate.py` (E-005) | Baseline belum dijalankan; `train.py` belum ada |
@@ -106,6 +106,14 @@
 - **Evidence:** Struktur repo saat ini (`src/`, `tests/`, `.vscode/launch.json`) dan commit 1be9df9.
 - **Revisit when:** Pembimbing mewajibkan penyerahan berbentuk notebook tunggal; dalam hal itu notebook dibuat tipis yang mengimpor `src/`.
 
+### D-007 — Ambang skor alignment 0,70
+
+- **Chosen:** `--min-score 0.7` saat membangun korpus; pasangan di bawahnya dibuang.
+- **Alternatives considered:** Membiarkan semua pasangan (0,3% derau) atau memakai aligner LaBSE.
+- **Why:** 9 pasangan berskor rendah terbukti tidak sejajar saat dibaca manual, sedangkan median korpus 0,96 sehingga ambang ini memisahkan keduanya tanpa memotong data yang baik.
+- **Evidence:** E-009, E-010.
+- **Revisit when:** Jumlah pasangan turun di bawah 3.000 atau `test.csv` kehilangan terlalu banyak segmen.
+
 ## Evidence Ledger
 
 | ID | Claim or Result | Value | Evidence Source | Evaluation Context | Status |
@@ -116,6 +124,12 @@
 | E-004 | Audit scraper menemukan 9 masalah; satu di antaranya dapat memangkas CSV secara diam-diam | Sudah diperbaiki dan di-push | `src/scrape_sinta.py`, riwayat commit | Descriptive | Validated |
 | E-005 | `evaluate.py` dapat dijalankan sebagai modul | Lolos `py_compile`; belum dieksekusi end-to-end | `src/evaluate.py` | Descriptive | Observed |
 | E-006 | Model belum dapat dijalankan di mesin lokal | `transformers` belum terpasang | Lingkungan lokal | Descriptive | Observed |
+| E-007 | Aligner monotonik dan penyaring QC berperilaku benar | 6 pemeriksaan lulus: urutan kalimat terjaga, jumlah kalimat tidak seimbang tertangani, QC menolak pasangan pendek/panjang/miring, CSV ditulis atomik tanpa duplikat | `tests/test_build_corpus.py` | Synthetic | Validated |
+| E-008 | `build_corpus.py` belum dijalankan pada abstrak nyata | `pysbd` dan `spacy` belum terpasang di mesin lokal | Lingkungan lokal | Descriptive | Superseded oleh E-009 |
+| E-009 | Korpus paralel terbentuk dari seluruh abstrak valid | 3.460 pasangan dari 440 paper; 18 pasangan dibuang karena skor < 0,70 dan 32 oleh QC; skor alignment min 0,704 / median 0,960 / rata-rata 0,949 | `data/processed/parallel.csv` | Descriptive | Observed |
+| E-010 | Sebagian kecil pasangan tidak sejajar secara semantik | 27 pasangan berskor di bawah 0,70 sebelum QC; 9 di antaranya sempat lolos dan hasil baca manual menunjukkan isi kalimat berbeda; 122 dari 440 paper punya jumlah kalimat EN dan ID tidak sama | `data/processed/parallel.csv` | Descriptive | Validated |
+| E-011 | Pemecah kalimat Inggris salah memotong singkatan `Tbk.` | 1 pasangan berupa fragmen "Midi Utama Indonesia Tbk." pada kedua sisi; sekarang ditolak `keep_pair` karena kedua sisi identik | `data/processed/parallel.csv` | Descriptive | Validated |
+| E-012 | spaCy tidak merilis model bahasa Indonesia | `id_core_news_sm` tidak ada di daftar resmi; pemecahan kalimat ID memakai `spacy.blank("id")` + sentencizer | `compatibility.json` spaCy, `src/build_corpus.py` | Descriptive | Validated |
 
 ## Methodology Design
 
@@ -142,6 +156,9 @@ N/A — model belum dilatih dan belum ada prediksi yang dapat dianalisis.
 | `src/scrape_sinta.py` | Scraper SINTA | Passed (audit + patch) |
 | `src/translator.py` | Pembungkus model MarianMT untuk inference | Not validated (belum dieksekusi) |
 | `src/evaluate.py` | Evaluasi BLEU/chrF/COMET berbasis CLI | Not validated (py_compile saja) |
+| `src/build_corpus.py` | Pecah kalimat, selaraskan EN–ID, saring QC, tulis `parallel.csv` | Passed (unit test E-007; dijalankan pada 440 abstrak, E-009) |
+| `data/processed/parallel.csv` | Korpus paralel tingkat kalimat, 3.460 pasangan | Passed (E-009; pasangan berskor rendah sudah dibuang lewat D-007) |
+| `notebooks/01_build_corpus.ipynb` | Inspeksi hasil alignment sebelum dipakai | Not validated (belum dieksekusi) |
 | `tests/test_extract.py` | Uji ekstraksi abstrak | Not validated |
 | `data/processed/test_dummy.csv` | Uji pipeline evaluasi tanpa model | Passed (dibuat manual) |
 | `docs/flow_2col.png` | Diagram alur Tahap 1–5 untuk laporan | Passed (render) |
@@ -165,11 +182,12 @@ N/A — model belum dilatih dan belum ada prediksi yang dapat dianalisis.
 - LoRA pada model 75 juta parameter berisiko tidak melampaui baseline; hasil negatif harus dilaporkan apa adanya, bukan ditutupi (A-004).
 - Kemungkinan kontaminasi pretraining pada `opus-mt-en-id` tidak dapat dieliminasi, hanya dilaporkan (A-005).
 - `transformers` belum terpasang di mesin lokal, sehingga semua eksekusi model bergantung pada Colab/Kaggle (E-006).
+- Deteksi abstrak hasil terjemahan mesin (batasan butir 5) belum diimplementasikan di `build_corpus.py`; modul hanya menyaring panjang, rasio, dan duplikat.
 
 ## Open Questions
 
 - [ ] Tambah 1–2 jurnal lain sebelum `build_corpus.py` dijalankan, atau tetap satu jurnal?
-- [ ] Aligner mana yang dipakai: Gale-Church berbasis panjang, atau embedding LaBSE dengan dynamic programming?
+- [ ] Aligner `length` sudah memadai (median skor 0,96); apakah `labse` masih perlu dicoba?
 - [ ] Ambang QC belum ditetapkan: rasio panjang kalimat, similaritas LaBSE minimum, batas panjang kalimat.
 - [ ] chrF atau chrF++ yang dilaporkan sebagai metrik utama?
 - [ ] Ukuran `test.csv` minimal agar BLEU stabil (umumnya 500–1.000 segmen)?
@@ -177,4 +195,4 @@ N/A — model belum dilatih dan belum ada prediksi yang dapat dianalisis.
 
 ## Exact Next Action
 
-Buat `src/build_corpus.py` yang membaca `data/raw/abstracts.csv`, memecah abstrak EN dengan `pysbd` dan abstrak ID dengan spaCy `id_core_news_sm`, menyelaraskan kalimat secara monotonik, menyaring kualitas, lalu menulis `data/processed/parallel.csv` dengan kolom `paper_id, sent_idx, source_en, target_id, align_score`. Keluaran yang diharapkan: 3.000–4.000 pasangan kalimat dari 440 abstrak, tanpa pasangan kosong.
+Buat `src/split_data.py` yang membagi `data/processed/parallel.csv` menjadi `train.csv`, `valid.csv`, dan `test.csv` dengan perbandingan 80/10/10 berdasarkan `paper_id`, memakai seed tetap, lalu mencetak jumlah pasangan dan jumlah paper di tiap split. Keluaran yang diharapkan: ketiga file berisi total 3.460 pasangan, tidak ada `paper_id` yang muncul di lebih dari satu split, dan `test.csv` memuat sekitar 346 pasangan dari 44 paper.
