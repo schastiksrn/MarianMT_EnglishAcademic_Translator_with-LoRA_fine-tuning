@@ -40,8 +40,8 @@
 | Data quality and preparation | Done | E-001, E-002, E-003, E-007, E-009, E-013 | Korpus 3.460 pasangan sudah dibagi 80/10/10 per `paper_id` tanpa kebocoran |
 | EDA or statistical analysis | Not started | NONE | Distribusi panjang kalimat dan cakupan istilah belum diukur |
 | Feature engineering | N/A | NONE | Bukan tugas tabular |
-| Modeling and validation | In Progress | E-018 | Baseline MarianMT sudah diukur (BLEU 36,46 / chrF++ 63,73); `train.py` LoRA belum ada |
-| Explanation and error analysis | Not started | NONE | Analisis kesalahan terjemahan dan istilah belum dimulai |
+| Modeling and validation | In Progress | E-018, E-020, E-021 | LoRA sudah dilatih, diuji, dan diuji signifikansi: BLEU 40,59 / chrF++ 66,91 vs 36,46 / 63,73, p<0,001 |
+| Explanation and error analysis | In Progress | E-023 | Konsistensi istilah sudah diukur baseline vs LoRA; analisis kesalahan kualitatif belum |
 | Methodology design | In Progress | D-001 s.d. D-006 | Desain dua kondisi (baseline vs LoRA) sudah disepakati, spec tertulis belum |
 | Delivery and export QA | Not started | NONE | `results/` masih kosong |
 | Operational monitoring | N/A | NONE | Proyek akademik, tidak ada deployment |
@@ -144,6 +144,10 @@
 | E-015 | Korpus tidak seragam secara topik | Kemiripan kosinus per paper terhadap centroid train: min 0,007, median 0,095, max 0,317; paper test terendah membahas campak, perpustakaan, pariwisata, dan penggajian | `data/processed/train.csv`, `test.csv` | Descriptive | Observed |
 | E-018 | Baseline MarianMT zero-shot pada `test.csv` | BLEU 36,4557 | chrF++ 63,7265 | n=359 kalimat | `results/baseline_marian/metrics.json` | Holdout (`test.csv`, 44 paper tidak terlihat saat latih) | Observed |
 | E-019 | Terjemahan baseline dapat dipahami pembaca tanpa melihat teks Inggris | Pemeriksaan informal pemilik proyek atas `predictions.csv`; belum sistematis dan belum menghitung akurasi istilah | `results/baseline_marian/predictions.csv` | Holdout | Observed |
+| E-020 | LoRA berhasil dilatih dan meningkatkan skor pada data validasi | Epoch 3: eval_bleu 40,66 / eval_chrf++ 65,79 (epoch 1: 39,18 / 64,61); train_loss 1,771; 522 langkah, 109 detik di T4; parameter terlatih 589.824 (0,8%) | `checkpoints/lora/valid_metrics.json` | Validasi (`valid.csv`, 44 paper) | Observed |
+| E-021 | LoRA mengungguli baseline pada test set yang sama | BLEU 40,5944 vs 36,4557 (+4,1387); chrF++ 66,9136 vs 63,7265 (+3,1871); n=359 | `results/lora/metrics.json` vs `results/baseline_marian/metrics.json` | Holdout (`test.csv`, 44 paper) | Observed |
+| E-022 | Selisih LoRA vs baseline signifikan secara statistik | BLEU +4,1875 (CI95 3,0768-5,3454); chrF++ +3,1846 (CI95 2,4768-3,9101); p=0,000 dari 1.000 resample berpasangan | `results/significance.json` | Holdout (`test.csv`) | Validated |
+| E-023 | LoRA memperbaiki istilah domain dan istilah tak terlihat, tetapi tidak akronim yang sudah terlihat | Akurasi istilah kata 58,55% -> 60,87%; akronim tak terlihat 34,29% -> 37,83%; akronim terlihat 58,29% -> 58,12% (datar); konsistensi rata-rata 62,75% -> 65,56%; istilah konsisten >=0,8: 253 -> 272 dari 525 | `results/term_consistency.json` | Holdout (`test.csv`) | Observed |
 | E-013 | Split per `paper_id` tidak membocorkan paper antar-split | train 2.783 pasangan/352 paper, valid 318/44, test 359/44; irisan `paper_id` antar-split nol; tidak ada kalimat sumber yang muncul di dua split | `data/processed/train.csv`, `valid.csv`, `test.csv` | Descriptive | Validated |
 
 ## Methodology Design
@@ -173,6 +177,9 @@ N/A — model belum dilatih dan belum ada prediksi yang dapat dianalisis.
 | `src/evaluate.py` | Evaluasi BLEU/chrF/COMET berbasis CLI | Not validated (py_compile saja) |
 | `src/build_corpus.py` | Pecah kalimat, selaraskan EN–ID, saring QC, tulis `parallel.csv` | Passed (unit test E-007; dijalankan pada 440 abstrak, E-009) |
 | `data/processed/parallel.csv` | Korpus paralel tingkat kalimat, 3.460 pasangan | Passed (E-009; pasangan berskor rendah sudah dibuang lewat D-007) |
+| `src/term_consistency.py` | Ukur konsistensi dan akurasi istilah teknis, terlihat vs tak terlihat | Passed (unit test dan uji nyata, E-023) |
+| `results/term_consistency.json` | Hasil pengukuran istilah baseline vs LoRA | Passed (E-023) |
+| `src/significance.py` | Uji paired bootstrap antara dua sistem | Passed (unit test dan uji nyata, E-022) |
 | `src/train.py` | Fine-tuning LoRA MarianMT, simpan adapter + `valid_metrics.json` | Not validated (py_compile dan unit test `decode`; belum dilatih) |
 | `src/split_data.py` | Bagi korpus 80/10/10 per `paper_id` | Passed (unit test dan split nyata, E-013) |
 | `data/processed/train.csv` | Data latih LoRA, 2.783 pasangan / 352 paper | Passed (E-013) |
@@ -207,6 +214,7 @@ N/A — model belum dilatih dan belum ada prediksi yang dapat dianalisis.
 - `transformers` belum terpasang di mesin lokal, sehingga semua eksekusi model bergantung pada Colab/Kaggle (E-006).
 - Deteksi abstrak hasil terjemahan mesin (batasan butir 5) belum diimplementasikan di `build_corpus.py`; modul hanya menyaring panjang, rasio, dan duplikat.
 - Cakupan topik korpus lebih luas daripada "informatika": ada paper kesehatan, pariwisata, dan manajemen SDM, sehingga klaim sub-bidang pada proposal perlu dilunakkan (E-015).
+- Uji bootstrap meresample kalimat, bukan paper, sehingga asumsi independensi antar-kalimat dilanggar ringan; batas bawah CI 3,08 masih jauh dari nol sehingga kesimpulan tidak berubah (E-022).
 - Sisi ID didominasi gaya penulisan abstrak yang seragam, sehingga kenaikan BLEU sebagian bisa berasal dari frasa klise dan bukan dari ketepatan istilah (E-016).
 - 22 dari 56 akronim di `test.csv` tidak pernah muncul di data latih, sehingga pengukuran konsistensi istilah harus memisahkan istilah terlihat dan tidak terlihat (E-014).
 

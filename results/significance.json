@@ -1,0 +1,28 @@
+{
+  "point_estimate": {
+    "baseline": {
+      "bleu": 36.4557,
+      "chrf": 63.7265
+    },
+    "system": {
+      "bleu": 40.5944,
+      "chrf": 66.9136
+    }
+  },
+  "bootstrap": {
+    "n_sentences": 359,
+    "n_boot": 1000,
+    "bleu": {
+      "delta": 4.1875,
+      "ci95_low": 3.0768,
+      "ci95_high": 5.3454,
+      "p_system_not_better": 0.0
+    },
+    "chrf": {
+      "delta": 3.1846,
+      "ci95_low": 2.4768,
+      "ci95_high": 3.9101,
+      "p_system_not_better": 0.0
+    }
+  }
+}

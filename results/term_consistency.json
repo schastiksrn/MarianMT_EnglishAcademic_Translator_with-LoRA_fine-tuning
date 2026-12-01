@@ -1,0 +1,49 @@
+{
+  "phrase_table_size": 1589,
+  "unseen_acronyms": [
+    "AG",
+    "BTC",
+    "CIO",
+    "EDA",
+    "EW",
+    "EXPORM",
+    "FIFA",
+    "FP",
+    "GSA",
+    "HRD",
+    "IKN",
+    "KPI",
+    "MBA",
+    "MCH",
+    "MCHC",
+    "MCV",
+    "PD",
+    "PHQ",
+    "RS",
+    "UAT",
+    "US",
+    "VADER"
+  ],
+  "baseline": {
+    "acronym_seen_preservation": 0.5829,
+    "acronym_seen_occurrences": 597,
+    "word_term_accuracy": 0.5855,
+    "word_term_occurrences": 4572,
+    "unseen_acronym_preservation": 0.3429,
+    "unseen_occurrences": 452,
+    "terms_with_three_or_more_occurrences": 525,
+    "mean_term_consistency": 0.6275,
+    "consistent_terms_above_0_8": 253
+  },
+  "system": {
+    "acronym_seen_preservation": 0.5812,
+    "acronym_seen_occurrences": 597,
+    "word_term_accuracy": 0.6087,
+    "word_term_occurrences": 4572,
+    "unseen_acronym_preservation": 0.3783,
+    "unseen_occurrences": 452,
+    "terms_with_three_or_more_occurrences": 525,
+    "mean_term_consistency": 0.6556,
+    "consistent_terms_above_0_8": 272
+  }
+}
