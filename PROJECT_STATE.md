@@ -170,6 +170,7 @@ N/A — model belum dilatih dan belum ada prediksi yang dapat dianalisis.
 | `notebooks/01_build_corpus.ipynb` | Inspeksi hasil alignment sebelum dipakai | Not validated (belum dieksekusi) |
 | `tests/test_extract.py` | Uji ekstraksi abstrak | Not validated |
 | `data/processed/test_dummy.csv` | Uji pipeline evaluasi tanpa model | Passed (dibuat manual) |
+| `requirements.txt` | Dependensi untuk clone di Colab | Passed (resolusi pip dry-run) |
 | `docs/flow_2col.png` | Diagram alur Tahap 1–5 untuk laporan | Passed (render) |
 | `.vscode/launch.json` | Konfigurasi run untuk evaluasi dan scraper | Not validated |
 
