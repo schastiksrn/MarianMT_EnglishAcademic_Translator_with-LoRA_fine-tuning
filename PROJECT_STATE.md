@@ -37,7 +37,7 @@
 | Stage | Status | Evidence / Cell | Notes |
 |---|---|---|---|
 | Planning | Done | Proposal Bab I 1.1–1.4; `docs/flow_2col.png` | Abstrak sengaja dikosongkan; Bab II–III belum ditulis |
-| Data quality and preparation | In Progress | E-001, E-002, E-003, E-007, E-009 | Korpus paralel sudah jadi (3.460 pasangan); `split_data.py` belum ada |
+| Data quality and preparation | Done | E-001, E-002, E-003, E-007, E-009, E-013 | Korpus 3.460 pasangan sudah dibagi 80/10/10 per `paper_id` tanpa kebocoran |
 | EDA or statistical analysis | Not started | NONE | Distribusi panjang kalimat dan cakupan istilah belum diukur |
 | Feature engineering | N/A | NONE | Bukan tugas tabular |
 | Modeling and validation | Not started | `src/evaluate.py` (E-005) | Baseline belum dijalankan; `train.py` belum ada |
@@ -87,7 +87,7 @@
 - **Chosen:** Split 80/10/10 berdasarkan `paper_id`.
 - **Alternatives considered:** Split acak per baris kalimat.
 - **Why:** Kalimat dari paper yang sama memiliki istilah dan gaya identik; split per baris membuat data uji bocor ke data latih dan metrik menjadi terlalu optimistis.
-- **Evidence:** Desain metodologi, belum divalidasi empiris.
+- **Evidence:** E-013.
 - **Revisit when:** Jumlah paper terlalu kecil sehingga salah satu split kosong.
 
 ### D-005 — Metrik evaluasi: BLEU, chrF, COMET
@@ -130,6 +130,11 @@
 | E-010 | Sebagian kecil pasangan tidak sejajar secara semantik | 27 pasangan berskor di bawah 0,70 sebelum QC; 9 di antaranya sempat lolos dan hasil baca manual menunjukkan isi kalimat berbeda; 122 dari 440 paper punya jumlah kalimat EN dan ID tidak sama | `data/processed/parallel.csv` | Descriptive | Validated |
 | E-011 | Pemecah kalimat Inggris salah memotong singkatan `Tbk.` | 1 pasangan berupa fragmen "Midi Utama Indonesia Tbk." pada kedua sisi; sekarang ditolak `keep_pair` karena kedua sisi identik | `data/processed/parallel.csv` | Descriptive | Validated |
 | E-012 | spaCy tidak merilis model bahasa Indonesia | `id_core_news_sm` tidak ada di daftar resmi; pemecahan kalimat ID memakai `spacy.blank("id")` + sentencizer | `compatibility.json` spaCy, `src/build_corpus.py` | Descriptive | Validated |
+| E-014 | Distribusi istilah train dan test berbeda sedang, bukan identik | EN: OOV token 11,35%, JSD 0,301; ID: OOV token 10,77%, JSD 0,273; akronim test yang pernah muncul di train 60,7% (56 akronim, 22 baru) | `data/processed/train.csv`, `test.csv` | Descriptive | Observed |
+| E-016 | Sisi ID lebih seragam dan lebih formulaik daripada sisi EN | Kemiripan kosinus per paper pada sisi ID: min 0,070 / median 0,121 / max 0,195 (EN: 0,095 median); 16,8% kalimat ID diawali frasa klise seperti "penelitian ini" atau "hasil penelitian", dibanding 5,5% pada EN | `data/processed/train.csv`, `test.csv` | Descriptive | Observed |
+| E-017 | Paper pencilan topik sama pada kedua sisi | Korelasi peringkat kemiripan EN vs ID = 0,793; paper terendah pada kedua sisi sama (campak, ensiklopedia, Docker, permainan pembelajaran) | `data/processed/train.csv`, `test.csv` | Descriptive | Observed |
+| E-015 | Korpus tidak seragam secara topik | Kemiripan kosinus per paper terhadap centroid train: min 0,007, median 0,095, max 0,317; paper test terendah membahas campak, perpustakaan, pariwisata, dan penggajian | `data/processed/train.csv`, `test.csv` | Descriptive | Observed |
+| E-013 | Split per `paper_id` tidak membocorkan paper antar-split | train 2.783 pasangan/352 paper, valid 318/44, test 359/44; irisan `paper_id` antar-split nol; tidak ada kalimat sumber yang muncul di dua split | `data/processed/train.csv`, `valid.csv`, `test.csv` | Descriptive | Validated |
 
 ## Methodology Design
 
@@ -158,6 +163,10 @@ N/A — model belum dilatih dan belum ada prediksi yang dapat dianalisis.
 | `src/evaluate.py` | Evaluasi BLEU/chrF/COMET berbasis CLI | Not validated (py_compile saja) |
 | `src/build_corpus.py` | Pecah kalimat, selaraskan EN–ID, saring QC, tulis `parallel.csv` | Passed (unit test E-007; dijalankan pada 440 abstrak, E-009) |
 | `data/processed/parallel.csv` | Korpus paralel tingkat kalimat, 3.460 pasangan | Passed (E-009; pasangan berskor rendah sudah dibuang lewat D-007) |
+| `src/split_data.py` | Bagi korpus 80/10/10 per `paper_id` | Passed (unit test dan split nyata, E-013) |
+| `data/processed/train.csv` | Data latih LoRA, 2.783 pasangan / 352 paper | Passed (E-013) |
+| `data/processed/valid.csv` | Pemantauan saat latih, 318 pasangan / 44 paper | Passed (E-013) |
+| `data/processed/test.csv` | Holdout untuk semua perbandingan, 359 pasangan / 44 paper | Passed (E-013); terkunci, jangan diubah setelah baseline jalan |
 | `notebooks/01_build_corpus.ipynb` | Inspeksi hasil alignment sebelum dipakai | Not validated (belum dieksekusi) |
 | `tests/test_extract.py` | Uji ekstraksi abstrak | Not validated |
 | `data/processed/test_dummy.csv` | Uji pipeline evaluasi tanpa model | Passed (dibuat manual) |
@@ -183,16 +192,18 @@ N/A — model belum dilatih dan belum ada prediksi yang dapat dianalisis.
 - Kemungkinan kontaminasi pretraining pada `opus-mt-en-id` tidak dapat dieliminasi, hanya dilaporkan (A-005).
 - `transformers` belum terpasang di mesin lokal, sehingga semua eksekusi model bergantung pada Colab/Kaggle (E-006).
 - Deteksi abstrak hasil terjemahan mesin (batasan butir 5) belum diimplementasikan di `build_corpus.py`; modul hanya menyaring panjang, rasio, dan duplikat.
+- Cakupan topik korpus lebih luas daripada "informatika": ada paper kesehatan, pariwisata, dan manajemen SDM, sehingga klaim sub-bidang pada proposal perlu dilunakkan (E-015).
+- Sisi ID didominasi gaya penulisan abstrak yang seragam, sehingga kenaikan BLEU sebagian bisa berasal dari frasa klise dan bukan dari ketepatan istilah (E-016).
+- 22 dari 56 akronim di `test.csv` tidak pernah muncul di data latih, sehingga pengukuran konsistensi istilah harus memisahkan istilah terlihat dan tidak terlihat (E-014).
 
 ## Open Questions
 
 - [ ] Tambah 1–2 jurnal lain sebelum `build_corpus.py` dijalankan, atau tetap satu jurnal?
 - [ ] Aligner `length` sudah memadai (median skor 0,96); apakah `labse` masih perlu dicoba?
-- [ ] Ambang QC belum ditetapkan: rasio panjang kalimat, similaritas LaBSE minimum, batas panjang kalimat.
 - [ ] chrF atau chrF++ yang dilaporkan sebagai metrik utama?
-- [ ] Ukuran `test.csv` minimal agar BLEU stabil (umumnya 500–1.000 segmen)?
+- [ ] `test.csv` berisi 359 pasangan; apakah cukup stabil untuk BLEU atau perlu memperbesar porsi test?
 - [ ] Siapa yang mengerjakan penilaian manusia skala kecil, dan berapa banyak sampel?
 
 ## Exact Next Action
 
-Buat `src/split_data.py` yang membagi `data/processed/parallel.csv` menjadi `train.csv`, `valid.csv`, dan `test.csv` dengan perbandingan 80/10/10 berdasarkan `paper_id`, memakai seed tetap, lalu mencetak jumlah pasangan dan jumlah paper di tiap split. Keluaran yang diharapkan: ketiga file berisi total 3.460 pasangan, tidak ada `paper_id` yang muncul di lebih dari satu split, dan `test.csv` memuat sekitar 346 pasangan dari 44 paper.
+Pasang `transformers`, `sentencepiece`, `sacremoses`, dan `sacrebleu`, lalu jalankan baseline: `python -m src.evaluate --test data/processed/test.csv --model Helsinki-NLP/opus-mt-en-id --out results/baseline_marian`. Keluaran yang diharapkan: `results/baseline_marian/metrics.json` dengan `n_sentences=359` serta nilai BLEU dan chrF yang menjadi acuan pembanding LoRA.
