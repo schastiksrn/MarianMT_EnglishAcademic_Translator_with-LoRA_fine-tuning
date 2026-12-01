@@ -12,11 +12,21 @@ from transformers import MarianMTModel, MarianTokenizer
 class MarianTranslator:
     """Wraps a MarianMT checkpoint with sentence splitting and batched inference."""
 
-    def __init__(self, model_name_or_path: str, max_length: int = 128, device: str | None = None):
+    def __init__(
+        self,
+        model_name_or_path: str,
+        max_length: int = 128,
+        device: str | None = None,
+        adapter_dir: str | None = None,
+    ):
         self.max_length = max_length
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         self.tokenizer = MarianTokenizer.from_pretrained(model_name_or_path)
         self.model = MarianMTModel.from_pretrained(model_name_or_path).to(self.device).eval()
+        if adapter_dir:
+            from peft import PeftModel
+
+            self.model = PeftModel.from_pretrained(self.model, adapter_dir).to(self.device).eval()
         self.segmenter = pysbd.Segmenter(language="en", clean=False)
 
     def split(self, text: str, min_words: int = 3) -> list[str]:

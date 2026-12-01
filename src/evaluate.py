@@ -95,6 +95,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate a translation model on a parallel test set.")
     parser.add_argument("--test", required=True, help="path to test csv with source_en and target_id")
     parser.add_argument("--model", required=True, help="hub id or local checkpoint directory")
+    parser.add_argument("--adapter", default=None, help="LoRA adapter directory to load on top of --model")
     parser.add_argument("--out", required=True, help="output directory for predictions and metrics")
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--limit", type=int, default=None, help="evaluate only the first N rows")
@@ -110,7 +111,7 @@ def main() -> None:
         pd.read_csv(test_csv).head(args.limit).to_csv(limited, index=False, encoding="utf-8")
         test_csv = str(limited)
 
-    translator = MarianTranslator(args.model)
+    translator = MarianTranslator(args.model, adapter_dir=args.adapter)
     run_evaluation(translator, test_csv, args.out, with_comet=args.comet)
 
 if __name__ == "__main__":

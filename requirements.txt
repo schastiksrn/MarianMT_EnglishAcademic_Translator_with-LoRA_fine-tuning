@@ -13,12 +13,13 @@ spacy>=3.7
 
 # tahap 4 baseline dan evaluasi
 torch
-transformers>=4.40
+transformers>=4.46
 sentencepiece>=0.1.99
 sacremoses>=0.1.1
 sacrebleu>=2.4
 
 # tahap 5 fine-tuning LoRA
+datasets>=2.19
 peft>=0.11
 accelerate>=0.30
 

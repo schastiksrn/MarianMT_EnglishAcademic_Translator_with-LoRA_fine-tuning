@@ -40,7 +40,7 @@
 | Data quality and preparation | Done | E-001, E-002, E-003, E-007, E-009, E-013 | Korpus 3.460 pasangan sudah dibagi 80/10/10 per `paper_id` tanpa kebocoran |
 | EDA or statistical analysis | Not started | NONE | Distribusi panjang kalimat dan cakupan istilah belum diukur |
 | Feature engineering | N/A | NONE | Bukan tugas tabular |
-| Modeling and validation | Not started | `src/evaluate.py` (E-005) | Baseline belum dijalankan; `train.py` belum ada |
+| Modeling and validation | In Progress | E-018 | Baseline MarianMT sudah diukur (BLEU 36,46 / chrF++ 63,73); `train.py` LoRA belum ada |
 | Explanation and error analysis | Not started | NONE | Analisis kesalahan terjemahan dan istilah belum dimulai |
 | Methodology design | In Progress | D-001 s.d. D-006 | Desain dua kondisi (baseline vs LoRA) sudah disepakati, spec tertulis belum |
 | Delivery and export QA | Not started | NONE | `results/` masih kosong |
@@ -114,6 +114,14 @@
 - **Evidence:** E-009, E-010.
 - **Revisit when:** Jumlah pasangan turun di bawah 3.000 atau `test.csv` kehilangan terlalu banyak segmen.
 
+### D-008 — Penilaian manusia ditunda sampai model LoRA tersedia
+
+- **Chosen:** Satu lembar penilaian berisi 50 kalimat yang sama, dengan dua kolom terjemahan berlabel A/B secara acak dan tanpa menyebut model, dinilai oleh 2–3 orang di luar tim.
+- **Alternatives considered:** Menilai baseline sekarang secara terpisah.
+- **Why:** Skor manusia tanpa pembanding tidak bermakna; menilai dua model sekaligus memangkas beban penilai dan menghasilkan perbandingan berpasangan yang lebih kuat.
+- **Evidence:** E-018, E-019.
+- **Revisit when:** Waktu tersisa sangat sempit sehingga penilaian manusia harus dipotong ke 30 kalimat atau ditiadakan.
+
 ## Evidence Ledger
 
 | ID | Claim or Result | Value | Evidence Source | Evaluation Context | Status |
@@ -134,6 +142,8 @@
 | E-016 | Sisi ID lebih seragam dan lebih formulaik daripada sisi EN | Kemiripan kosinus per paper pada sisi ID: min 0,070 / median 0,121 / max 0,195 (EN: 0,095 median); 16,8% kalimat ID diawali frasa klise seperti "penelitian ini" atau "hasil penelitian", dibanding 5,5% pada EN | `data/processed/train.csv`, `test.csv` | Descriptive | Observed |
 | E-017 | Paper pencilan topik sama pada kedua sisi | Korelasi peringkat kemiripan EN vs ID = 0,793; paper terendah pada kedua sisi sama (campak, ensiklopedia, Docker, permainan pembelajaran) | `data/processed/train.csv`, `test.csv` | Descriptive | Observed |
 | E-015 | Korpus tidak seragam secara topik | Kemiripan kosinus per paper terhadap centroid train: min 0,007, median 0,095, max 0,317; paper test terendah membahas campak, perpustakaan, pariwisata, dan penggajian | `data/processed/train.csv`, `test.csv` | Descriptive | Observed |
+| E-018 | Baseline MarianMT zero-shot pada `test.csv` | BLEU 36,4557 | chrF++ 63,7265 | n=359 kalimat | `results/baseline_marian/metrics.json` | Holdout (`test.csv`, 44 paper tidak terlihat saat latih) | Observed |
+| E-019 | Terjemahan baseline dapat dipahami pembaca tanpa melihat teks Inggris | Pemeriksaan informal pemilik proyek atas `predictions.csv`; belum sistematis dan belum menghitung akurasi istilah | `results/baseline_marian/predictions.csv` | Holdout | Observed |
 | E-013 | Split per `paper_id` tidak membocorkan paper antar-split | train 2.783 pasangan/352 paper, valid 318/44, test 359/44; irisan `paper_id` antar-split nol; tidak ada kalimat sumber yang muncul di dua split | `data/processed/train.csv`, `valid.csv`, `test.csv` | Descriptive | Validated |
 
 ## Methodology Design
@@ -159,10 +169,11 @@ N/A — model belum dilatih dan belum ada prediksi yang dapat dianalisis.
 | `data/raw/abstracts.csv` | Data mentah abstrak dua bahasa | Passed (audit E-004) |
 | `data/raw/articles.jsonl` | Cache scraping untuk resume | Passed (jangan diedit manual) |
 | `src/scrape_sinta.py` | Scraper SINTA | Passed (audit + patch) |
-| `src/translator.py` | Pembungkus model MarianMT untuk inference | Not validated (belum dieksekusi) |
+| `src/translator.py` | Pembungkus model MarianMT, bisa memuat adapter LoRA | Not validated (belum dieksekusi) |
 | `src/evaluate.py` | Evaluasi BLEU/chrF/COMET berbasis CLI | Not validated (py_compile saja) |
 | `src/build_corpus.py` | Pecah kalimat, selaraskan EN–ID, saring QC, tulis `parallel.csv` | Passed (unit test E-007; dijalankan pada 440 abstrak, E-009) |
 | `data/processed/parallel.csv` | Korpus paralel tingkat kalimat, 3.460 pasangan | Passed (E-009; pasangan berskor rendah sudah dibuang lewat D-007) |
+| `src/train.py` | Fine-tuning LoRA MarianMT, simpan adapter + `valid_metrics.json` | Not validated (py_compile dan unit test `decode`; belum dilatih) |
 | `src/split_data.py` | Bagi korpus 80/10/10 per `paper_id` | Passed (unit test dan split nyata, E-013) |
 | `data/processed/train.csv` | Data latih LoRA, 2.783 pasangan / 352 paper | Passed (E-013) |
 | `data/processed/valid.csv` | Pemantauan saat latih, 318 pasangan / 44 paper | Passed (E-013) |
@@ -170,6 +181,8 @@ N/A — model belum dilatih dan belum ada prediksi yang dapat dianalisis.
 | `notebooks/01_build_corpus.ipynb` | Inspeksi hasil alignment sebelum dipakai | Not validated (belum dieksekusi) |
 | `tests/test_extract.py` | Uji ekstraksi abstrak | Not validated |
 | `data/processed/test_dummy.csv` | Uji pipeline evaluasi tanpa model | Passed (dibuat manual) |
+| `results/human_eval/penilaian_baseline.xlsx` | Lembar penilaian 50 kalimat untuk penilai manusia | Passed (dibuka ulang, 2 sheet, validasi 1-5 aktif) |
+| `results/baseline_marian/predictions.xlsx` | Versi Excel dari prediksi baseline untuk dibaca manual | Passed (359 baris, header beku, autofilter) |
 | `requirements.txt` | Dependensi untuk clone di Colab | Passed (resolusi pip dry-run) |
 | `docs/flow_2col.png` | Diagram alur Tahap 1–5 untuk laporan | Passed (render) |
 | `.vscode/launch.json` | Konfigurasi run untuk evaluasi dan scraper | Not validated |
@@ -207,4 +220,4 @@ N/A — model belum dilatih dan belum ada prediksi yang dapat dianalisis.
 
 ## Exact Next Action
 
-Pasang `transformers`, `sentencepiece`, `sacremoses`, dan `sacrebleu`, lalu jalankan baseline: `python -m src.evaluate --test data/processed/test.csv --model Helsinki-NLP/opus-mt-en-id --out results/baseline_marian`. Keluaran yang diharapkan: `results/baseline_marian/metrics.json` dengan `n_sentences=359` serta nilai BLEU dan chrF yang menjadi acuan pembanding LoRA.
+Jalankan `python -m src.train --out checkpoints/lora` di Colab dengan GPU T4, lalu evaluasi adapter pada test set yang sama: `python -m src.evaluate --test data/processed/test.csv --model Helsinki-NLP/opus-mt-en-id --adapter checkpoints/lora --out results/lora`. Keluaran yang diharapkan: `results/lora/metrics.json` berisi `n_sentences=359` yang bisa dibandingkan langsung dengan BLEU 36,4557 dan chrF++ 63,7265.
