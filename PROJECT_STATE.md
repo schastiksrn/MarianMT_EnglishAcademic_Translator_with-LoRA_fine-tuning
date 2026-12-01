@@ -121,6 +121,7 @@
 - **Why:** Skor manusia tanpa pembanding tidak bermakna; menilai dua model sekaligus memangkas beban penilai dan menghasilkan perbandingan berpasangan yang lebih kuat.
 - **Evidence:** E-018, E-019.
 - **Revisit when:** Waktu tersisa sangat sempit sehingga penilaian manusia harus dipotong ke 30 kalimat atau ditiadakan.
+- **Status:** Lembar A/B sudah dibuat (`results/human_eval/penilaian_ab.xlsx`); menunggu 2–3 penilai di luar tim.
 
 ## Evidence Ledger
 
@@ -201,7 +202,9 @@ Kalimat siap pakai untuk laporan: fine-tuning LoRA meningkatkan kualitas terjema
 | `notebooks/01_build_corpus.ipynb` | Inspeksi hasil alignment sebelum dipakai | Not validated (belum dieksekusi) |
 | `tests/test_extract.py` | Uji ekstraksi abstrak | Not validated |
 | `data/processed/test_dummy.csv` | Uji pipeline evaluasi tanpa model | Passed (dibuat manual) |
-| `results/human_eval/penilaian_baseline.xlsx` | Lembar penilaian 50 kalimat untuk penilai manusia | Passed (dibuka ulang, 2 sheet, validasi 1-5 aktif) |
+| `results/human_eval/penilaian_baseline.xlsx` | Lembar penilaian satu model; digantikan oleh versi A/B | Superseded |
+| `results/human_eval/penilaian_ab.xlsx` | Lembar penilaian buta A/B, 50 kalimat, dua kolom terjemahan | Passed (50 baris, A=26 baseline/B=24 lora, validasi 1-5 aktif) |
+| `results/human_eval/kunci_ab.csv` | Kunci pemetaan A/B untuk peneliti, jangan dibagikan ke penilai | Passed (50 baris) |
 | `results/baseline_marian/predictions.xlsx` | Versi Excel dari prediksi baseline untuk dibaca manual | Passed (359 baris, header beku, autofilter) |
 | `requirements.txt` | Dependensi untuk clone di Colab | Passed (resolusi pip dry-run) |
 | `docs/flow_2col.png` | Diagram alur Tahap 1–5 untuk laporan | Passed (render) |

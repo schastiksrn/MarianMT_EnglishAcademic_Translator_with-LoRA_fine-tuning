@@ -1,8 +1,12 @@
-"""Turn model predictions into a scoring sheet for human evaluation.
+"""Build a blind A/B scoring sheet from two systems' predictions.
+
+Each row shows the same source sentence with two translations labelled A and B,
+whose order is randomised per row. The mapping is written to a separate key file
+that must not be shared with the raters.
 
 Usage:
-    python -m src.make_human_eval --pred results/baseline_marian/predictions.csv \
-        --out results/human_eval/penilaian_baseline.xlsx --n 50
+    python -m src.make_human_eval --baseline results/baseline_marian/predictions.csv \
+        --system results/lora/predictions.csv --n 50
 """
 
 from __future__ import annotations
@@ -10,6 +14,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.worksheet.datavalidation import DataValidation
@@ -18,10 +23,11 @@ INSTRUCTIONS = [
     ("Cara mengisi", ""),
     ("", ""),
     ("1. Isi nama penilai di kolom penilai.", ""),
-    ("2. Baca teks Inggris, lalu baca terjemahannya.", ""),
+    ("2. Baca teks Inggris, lalu baca terjemahan A dan terjemahan B.", ""),
     ("3. Beri nilai kecukupan 1-5: seberapa lengkap makna teks Inggris tersampaikan.", ""),
     ("4. Beri nilai kelancaran 1-5: seberapa wajar bahasa Indonesianya, tanpa melihat teks Inggris.", ""),
-    ("5. Isi catatan hanya kalau ada kesalahan istilah yang mencolok.", ""),
+    ("5. Kedua terjemahan berasal dari dua sistem berbeda, tetapi tidak diketahui mana yang mana.", ""),
+    ("6. Isi catatan hanya kalau ada kesalahan istilah yang mencolok.", ""),
     ("", ""),
     ("Skala kecukupan", ""),
     ("5", "seluruh makna tersampaikan, tidak ada yang hilang atau bertambah"),
@@ -39,24 +45,56 @@ INSTRUCTIONS = [
 ]
 
 
-def make_sheet(predictions_csv: str | Path, out_xlsx: str | Path, n: int, seed: int) -> pd.DataFrame:
-    frame = pd.read_csv(predictions_csv)
-    missing = {"source_en", "prediction"} - set(frame.columns)
-    if missing:
-        raise ValueError(f"kolom wajib tidak ditemukan: {sorted(missing)}")
+def make_sheet(
+    baseline_csv: str | Path,
+    system_csv: str | Path,
+    out_xlsx: str | Path,
+    key_csv: str | Path,
+    n: int = 50,
+    seed: int = 13,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    baseline = pd.read_csv(baseline_csv)
+    system = pd.read_csv(system_csv)
+    if len(baseline) != len(system):
+        raise ValueError(f"jumlah baris berbeda: {len(baseline)} vs {len(system)}")
+    if not baseline["source_en"].equals(system["source_en"]):
+        raise ValueError("urutan kalimat sumber berbeda; kedua file harus dievaluasi pada test set yang sama")
 
-    sample = frame.sample(n=min(n, len(frame)), random_state=seed).reset_index(drop=True)
-    sheet = pd.DataFrame(
-        {
-            "no": range(1, len(sample) + 1),
-            "penilai": "",
-            "teks_inggris": sample["source_en"],
-            "terjemahan_model": sample["prediction"],
-            "kecukupan_1_5": "",
-            "kelancaran_1_5": "",
-            "catatan": "",
-        }
-    )
+    rng = np.random.default_rng(seed)
+    picked = np.sort(rng.choice(len(baseline), size=min(n, len(baseline)), replace=False))
+
+    rows = []
+    key = []
+    for number, index in enumerate(picked, start=1):
+        base_text = baseline["prediction"].iloc[index]
+        system_text = system["prediction"].iloc[index]
+        system_is_a = bool(rng.random() < 0.5)
+        rows.append(
+            {
+                "no": number,
+                "penilai": "",
+                "teks_inggris": baseline["source_en"].iloc[index],
+                "terjemahan_A": system_text if system_is_a else base_text,
+                "terjemahan_B": base_text if system_is_a else system_text,
+                "kecukupan_A": "",
+                "kelancaran_A": "",
+                "kecukupan_B": "",
+                "kelancaran_B": "",
+                "catatan": "",
+            }
+        )
+        key.append(
+            {
+                "no": number,
+                "paper_id": baseline["paper_id"].iloc[index],
+                "sent_idx": baseline["sent_idx"].iloc[index],
+                "A": "lora" if system_is_a else "baseline",
+                "B": "baseline" if system_is_a else "lora",
+            }
+        )
+
+    sheet = pd.DataFrame(rows)
+    mapping = pd.DataFrame(key)
 
     out_path = Path(out_xlsx)
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -67,42 +105,48 @@ def make_sheet(predictions_csv: str | Path, out_xlsx: str | Path, n: int, seed: 
         sheet.to_excel(writer, sheet_name="penilaian", index=False)
 
         worksheet = writer.sheets["penilaian"]
-        widths = {"A": 6, "B": 16, "C": 60, "D": 60, "E": 14, "F": 15, "G": 30}
+        widths = {"A": 6, "B": 16, "C": 52, "D": 52, "E": 14, "F": 15, "G": 14, "H": 15, "I": 30}
         for column, width in widths.items():
             worksheet.column_dimensions[column].width = width
         worksheet.freeze_panes = "A2"
         for row in worksheet.iter_rows(min_row=2, max_row=len(sheet) + 1):
             for cell in row:
                 cell.alignment = Alignment(wrap_text=True, vertical="top")
-        for column in ("E", "F"):
+        for column in ("E", "F", "G", "H"):
             for cell in worksheet[column][1:]:
                 cell.fill = PatternFill("solid", fgColor="FFF2CC")
 
         scale = DataValidation(type="whole", operator="between", formula1=1, formula2=5, allow_blank=True)
         scale.error = "nilai 1 sampai 5"
         worksheet.add_data_validation(scale)
-        scale.add(f"E2:F{len(sheet) + 1}")
+        scale.add(f"E2:H{len(sheet) + 1}")
 
         guide = writer.sheets["petunjuk"]
         guide.column_dimensions["A"].width = 32
         guide.column_dimensions["B"].width = 70
         for cell in guide["A"]:
-            if cell.row in (1, 9, 16):
+            if cell.row in (1, 10, 17):
                 cell.font = Font(bold=True)
 
-    return sheet
+    key_path = Path(key_csv)
+    key_path.parent.mkdir(parents=True, exist_ok=True)
+    mapping.to_csv(key_path, index=False, encoding="utf-8")
+    return sheet, mapping
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build an Excel scoring sheet from model predictions.")
-    parser.add_argument("--pred", default="results/baseline_marian/predictions.csv", help="predictions csv")
-    parser.add_argument("--out", default="results/human_eval/penilaian_baseline.xlsx", help="output xlsx")
-    parser.add_argument("--n", type=int, default=50, help="how many sentences to sample")
+    parser = argparse.ArgumentParser(description="Build a blind A/B scoring sheet from two prediction files.")
+    parser.add_argument("--baseline", default="results/baseline_marian/predictions.csv")
+    parser.add_argument("--system", default="results/lora/predictions.csv")
+    parser.add_argument("--out", default="results/human_eval/penilaian_ab.xlsx")
+    parser.add_argument("--key", default="results/human_eval/kunci_ab.csv", help="answer key, do not share")
+    parser.add_argument("--n", type=int, default=50)
     parser.add_argument("--seed", type=int, default=13)
     args = parser.parse_args()
 
-    sheet = make_sheet(args.pred, args.out, args.n, args.seed)
-    print(f"sampled={len(sheet)} | written={args.out}")
+    sheet, mapping = make_sheet(args.baseline, args.system, args.out, args.key, args.n, args.seed)
+    balance = mapping["A"].value_counts().to_dict()
+    print(f"sampled={len(sheet)} | A={balance} | sheet={args.out} | key={args.key}")
 
 
 if __name__ == "__main__":
