@@ -23,6 +23,10 @@ datasets>=2.19
 peft>=0.11
 accelerate>=0.30
 
+# tahap 6 presentasi dan EDA
+scikit-learn>=1.3
+scipy>=1.11
+
 # opsional
 # sentence-transformers>=3.0   untuk --aligner labse
 # unbabel-comet>=2.2           untuk --comet

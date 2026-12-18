@@ -1,0 +1,173 @@
+{
+  "corpus": {
+    "raw_rows": 488,
+    "raw_ok": 440,
+    "pairs": 3460,
+    "papers": 440,
+    "identical_pairs": 0,
+    "splits": {
+      "train": {
+        "pairs": 2783,
+        "papers": 352
+      },
+      "valid": {
+        "pairs": 318,
+        "papers": 44
+      },
+      "test": {
+        "pairs": 359,
+        "papers": 44
+      }
+    },
+    "years": {
+      "2019": 10,
+      "2020": 48,
+      "2021": 58,
+      "2022": 96,
+      "2023": 82,
+      "2024": 9,
+      "2025": 74,
+      "2026": 63
+    }
+  },
+  "sentence_length": {
+    "en": {
+      "mean": 24.44,
+      "median": 22.0,
+      "p90": 39.0,
+      "max": 79
+    },
+    "id": {
+      "mean": 21.59,
+      "median": 20.0,
+      "p90": 34.0,
+      "max": 80
+    }
+  },
+  "alignment": {
+    "min": 0.7036,
+    "median": 0.96,
+    "mean": 0.9486
+  },
+  "oov": {
+    "en": 0.0617,
+    "id": 0.0794
+  },
+  "jsd": {
+    "en": 0.1759,
+    "id": 0.2102
+  },
+  "acronyms": {
+    "test_unique": 56,
+    "seen": 34,
+    "unseen": 22,
+    "seen_share": 0.6071,
+    "unseen_list": [
+      "AG",
+      "BTC",
+      "CIO",
+      "EDA",
+      "EW",
+      "EXPORM",
+      "FIFA",
+      "FP",
+      "GSA",
+      "HRD",
+      "IKN",
+      "KPI",
+      "MBA",
+      "MCH",
+      "MCHC",
+      "MCV",
+      "PD",
+      "PHQ",
+      "RS",
+      "UAT",
+      "US",
+      "VADER"
+    ]
+  },
+  "cliche": {
+    "id": 0.1682,
+    "en": 0.0549
+  },
+  "similarity": {
+    "en": {
+      "min": 0.0966,
+      "median": 0.3406,
+      "max": 0.5654,
+      "lowest": [
+        {
+          "paper_id": 5366,
+          "title": "Analisis Intensitas Cahaya Lampu Pijar dengan Menerapkan Metode Gray Level Co-occurence Matrik",
+          "similarity": 0.0966
+        },
+        {
+          "paper_id": 1397,
+          "title": "Meningkatkan Kognitif Siswa SMAN I Jambi Melalui Modul Berbasis E-Book Kvisoft Flipbook Maker",
+          "similarity": 0.1375
+        },
+        {
+          "paper_id": 9831,
+          "title": "Pendekatan Augmentasi Data Time Series Untuk Peramalan Kebutuhan Obat Antiretroviral Berbasis Long Short-Term Memory",
+          "similarity": 0.1617
+        },
+        {
+          "paper_id": 6181,
+          "title": "Penerapan Metode Weighted Product Berbasis Visualisasi Graph Database dalam Merekomendasikan Parfum Isi Ulang",
+          "similarity": 0.1856
+        },
+        {
+          "paper_id": 4787,
+          "title": "Analisis Vulnerability Management Pada Container Docker Menggunakan Opensource Scanner Berdasarkan Standar Cyber Resilience Review (CRR)",
+          "similarity": 0.1913
+        }
+      ]
+    },
+    "id": {
+      "min": 0.1179,
+      "median": 0.2553,
+      "max": 0.4177,
+      "lowest": [
+        {
+          "paper_id": 1397,
+          "title": "Meningkatkan Kognitif Siswa SMAN I Jambi Melalui Modul Berbasis E-Book Kvisoft Flipbook Maker",
+          "similarity": 0.1179
+        },
+        {
+          "paper_id": 3911,
+          "title": "Perancangan Tempat Sampah Anorganik Secara Otomatis Menggunakan Sensor Ultrasonik dan Arduino Uno",
+          "similarity": 0.1261
+        },
+        {
+          "paper_id": 7231,
+          "title": "Pemilihan Paket Wisata One Day Tour Menggunakan Model Pendukung Keputusan TOPSIS",
+          "similarity": 0.1347
+        },
+        {
+          "paper_id": 6181,
+          "title": "Penerapan Metode Weighted Product Berbasis Visualisasi Graph Database dalam Merekomendasikan Parfum Isi Ulang",
+          "similarity": 0.141
+        },
+        {
+          "paper_id": 4787,
+          "title": "Analisis Vulnerability Management Pada Container Docker Menggunakan Opensource Scanner Berdasarkan Standar Cyber Resilience Review (CRR)",
+          "similarity": 0.1455
+        }
+      ]
+    },
+    "spearman": 0.6606
+  },
+  "split_check": {
+    "paper_overlap": {
+      "train_valid": 0,
+      "train_test": 0,
+      "valid_test": 0
+    },
+    "sentence_overlap": {
+      "train_valid": 0,
+      "train_test": 0,
+      "valid_test": 0
+    }
+  }
+}

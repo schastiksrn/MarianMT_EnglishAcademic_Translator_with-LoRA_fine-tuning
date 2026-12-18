@@ -1,15 +1,15 @@
 # Project State: UAS Pemrosesan Teks — Korpus Paralel EN–ID dan Fine-tuning LoRA MarianMT
 
 **Schema version:** 1.1
-**Last updated:** 2026-12-01
+**Last updated:** 2026-12-18
 **Status:** In Progress
-**Current phase:** Tahap 2 — pembangunan korpus paralel tingkat kalimat
+**Current phase:** Tahap 5 — analisis, presentasi, dan audit
 **Project type:** MIXED
 **Decision owner:** Kelompok UAS Pemrosesan Teks (keputusan teknis diambil bersama pemilik repo)
 **Primary notebook:** NONE (pipeline berbasis script di `src/`)
 **Last completed cell:** NONE
 **Data snapshot:** `data/raw/abstracts.csv`, 488 baris, hasil scraping 2026-11-18/19
-**Code version:** 1be9df9 (2026-11-19)
+**Code version:** 4783e6d (2026-12-07) + perubahan lokal 2026-12-18 (`src/eda.py`, `presentase.py`, `results/eda.json`)
 
 ## Objective and Success Criteria
 
@@ -38,12 +38,12 @@
 |---|---|---|---|
 | Planning | Done | Proposal Bab I 1.1–1.4; `docs/flow_2col.png` | Abstrak sengaja dikosongkan; Bab II–III belum ditulis |
 | Data quality and preparation | Done | E-001, E-002, E-003, E-007, E-009, E-013 | Korpus 3.460 pasangan sudah dibagi 80/10/10 per `paper_id` tanpa kebocoran |
-| EDA or statistical analysis | Not started | NONE | Distribusi panjang kalimat dan cakupan istilah belum diukur |
-| Feature engineering | N/A | NONE | Bukan tugas tabular |
-| Modeling and validation | In Progress | E-018, E-020, E-021 | LoRA sudah dilatih, diuji, dan diuji signifikansi: BLEU 40,59 / chrF++ 66,91 vs 36,46 / 63,73, p<0,001 |
+| EDA or statistical analysis | Done | E-026 | `src/eda.py` menghitung ulang EDA dari `data/`; hasil di `results/eda.json` dan ditampilkan `presentase.py` |
+| Feature engineering | N/A | NONE | Bukan tugas tabular; tokenisasi subword SentencePiece terjadi di dalam MarianMT, tidak ada fitur yang direkayasa manual |
+| Modeling and validation | Done | E-018, E-020, E-021, E-022 | LoRA sudah dilatih, diuji, dan diuji signifikansi: BLEU 40,59 / chrF++ 66,91 vs 36,46 / 63,73, p<0,001 |
 | Explanation and error analysis | In Progress | E-023 | Konsistensi istilah sudah diukur baseline vs LoRA; analisis kesalahan kualitatif belum |
-| Methodology design | In Progress | D-001 s.d. D-006 | Desain dua kondisi (baseline vs LoRA) sudah disepakati, spec tertulis belum |
-| Delivery and export QA | Not started | NONE | `results/` masih kosong |
+| Methodology design | In Progress | D-001 s.d. D-008 | Desain dua kondisi (baseline vs LoRA) sudah disepakati, spec tertulis belum |
+| Delivery and export QA | In Progress | E-024, E-027 | `presentase.py` selesai dan berjalan lokal tanpa torch; `notebooks/02_presentasi.ipynb` ada; README dan Bab II–III proposal belum ada |
 | Operational monitoring | N/A | NONE | Proyek akademik, tidak ada deployment |
 
 ## Assumptions Register
@@ -53,7 +53,7 @@
 | A-001 | Abstrak bahasa Indonesia pada jurnal target ditulis manusia, bukan hasil terjemahan mesin | Data | Medium | High — data latih terkontaminasi keluaran MT | Bandingkan setiap abstrak ID dengan terjemahan Google Translate; buang jika similaritas > 0.9 | Open |
 | A-002 | 440 abstrak dari satu jurnal cukup merepresentasikan sub-bidang informatika | Data | Low | High — kesimpulan hanya berlaku untuk gaya satu penerbit | Tambah 1–2 jurnal lain, bandingkan distribusi panjang kalimat dan istilah | Open |
 | A-003 | Penyelarasan monotonik (Gale-Church atau embedding LaBSE) cukup akurat untuk abstrak satu paragraf | Statistical | Medium | Medium — pasangan kalimat salah align merusak data latih | Audit manual 50 pasangan acak; ukur presisi | Open |
-| A-004 | LoRA pada MarianMT (~75 juta parameter) menghasilkan peningkatan terukur dibanding baseline | Model | Low | High — hasil utama penelitian bisa nol atau negatif | Bandingkan chrF++ baseline vs fine-tuned pada `test.csv` yang sama | Open |
+| A-004 | LoRA pada MarianMT (~75 juta parameter) menghasilkan peningkatan terukur dibanding baseline | Model | Low | High — hasil utama penelitian bisa nol atau negatif | Bandingkan chrF++ baseline vs fine-tuned pada `test.csv` yang sama | Validated (E-021, E-022) |
 | A-005 | Checkpoint `opus-mt-en-id` tidak mengandung data uji secara signifikan | Model | Medium | Medium — baseline tampak lebih baik dari seharusnya | Tidak dapat diuji langsung; laporkan sebagai limitation | Open |
 
 ## Decisions Log
@@ -123,6 +123,15 @@
 - **Revisit when:** Waktu tersisa sangat sempit sehingga penilaian manusia harus dipotong ke 30 kalimat atau ditiadakan.
 - **Status:** Lembar A/B sudah dibuat (`results/human_eval/penilaian_ab.xlsx`); menunggu 2–3 penilai di luar tim.
 
+### D-009 — Presentasi memakai `presentase.py` dengan urutan EDA → Pre-processing → Feature Engineering → Hasil Analisis
+
+- **Chosen:** Presentasi dijalankan dari `presentase.py` di root repo, menampilkan urutan EDA, Pre-processing, Feature Engineering (N/A, disertai alasan), dan Hasil Analisis; setiap angka dapat ditelusuri ke berkas di `data/`, `results/`, atau `src/`.
+- **Alternatives considered:** Memakai `notebooks/02_presentasi.ipynb` saja sebagai bahan demo.
+- **Why:** Dosen meminta bagian EDA, pre-processing, feature engineering, dan hasil analisis terlihat, serta dapat diaudit (angka bisa dicek ulang ke sumbernya).
+- **Evidence:** Instruksi pengguna 2026-12-18.
+- **Revisit when:** `presentase.py` selesai dibuat dan berjalan dari lingkungan bersih; atau pembimbing meminta format notebook.
+- **Status:** Selesai; `presentase.py` ada dan berjalan lokal (E-027), didukung `src/eda.py` (E-026). Notebook `notebooks/02_presentasi.ipynb` tetap ada (E-024).
+
 ## Evidence Ledger
 
 | ID | Claim or Result | Value | Evidence Source | Evaluation Context | Status |
@@ -150,6 +159,10 @@
 | E-022 | Selisih LoRA vs baseline signifikan secara statistik | BLEU +4,1875 (CI95 3,0768-5,3454); chrF++ +3,1846 (CI95 2,4768-3,9101); p=0,000 dari 1.000 resample berpasangan | `results/significance.json` | Holdout (`test.csv`) | Validated |
 | E-023 | LoRA memperbaiki istilah domain dan istilah tak terlihat, tetapi tidak akronim yang sudah terlihat | Akurasi istilah kata 58,55% -> 60,87%; akronim tak terlihat 34,29% -> 37,83%; akronim terlihat 58,29% -> 58,12% (datar); konsistensi rata-rata 62,75% -> 65,56%; istilah konsisten >=0,8: 253 -> 272 dari 525 | `results/term_consistency.json` | Holdout (`test.csv`) | Observed |
 | E-013 | Split per `paper_id` tidak membocorkan paper antar-split | train 2.783 pasangan/352 paper, valid 318/44, test 359/44; irisan `paper_id` antar-split nol; tidak ada kalimat sumber yang muncul di dua split | `data/processed/train.csv`, `valid.csv`, `test.csv` | Descriptive | Validated |
+| E-024 | Notebook presentasi demo A/B selesai | 19 sel; memuat pemuatan dua model (baseline & LoRA), terjemahan satu abstrak, perbandingan berdampingan, dan rekap skor dari `results/` | `notebooks/02_presentasi.ipynb`, commit 4783e6d | Descriptive | Observed |
+| E-025 | Angka EDA belum dapat direproduksi | Tidak ada skrip/notebook di `src/` atau `notebooks/` yang menghitung E-014 s.d. E-017 (OOV, JSD, kemiripan kosinus, frasa klise) | Pencarian `src/` dan `notebooks/` | Descriptive | Superseded oleh E-026 |
+| E-026 | Angka EDA dapat direproduksi lewat `src/eda.py` (menggantikan E-014 s.d. E-017; definisi di docstring) | OOV token EN 6,17% / ID 7,94%; JSD EN 0,176 / ID 0,210; akronim test 56 unik, 34 terlihat (60,71%), 22 baru; frasa klise ID 16,82% vs EN 5,49%; kemiripan TF-IDF ke centroid train EN min 0,097 / median 0,341 / maks 0,565, ID min 0,118 / median 0,255 / maks 0,418; Spearman EN vs ID 0,661; panjang kalimat EN 24,44 / ID 21,59 kata; alignment min 0,704 / median 0,960 / rata-rata 0,949; irisan paper/kalimat antar-split 0 | `src/eda.py`, `results/eda.json` | Descriptive | Observed |
+| E-027 | `presentase.py` berjalan dari lingkungan lokal tanpa torch/transformers | Menampilkan 5 bagian (metode, EDA, pre-processing, feature engineering N/A, hasil analisis, jejak audit); seluruh angka cocok dengan `results/` dan `results/eda.json`; runtime ±10 detik | `presentase.py` | Descriptive | Observed |
 
 ## Methodology Design
 
@@ -157,7 +170,7 @@
 
 **Maturity:** EMPIRICALLY SUPPORTED
 
-**Method spec:** Belum ditulis; ringkasan ada di proposal Bab I dan `docs/flow_2col.png`.
+**Method spec:** Belum ditulis; ringkasan ada di proposal Bab I dan `docs/flow_2col.png`. Ringkasan untuk presentasi: eksperimen komparatif dua kondisi — A = MarianMT `Helsinki-NLP/opus-mt-en-id` tanpa fine-tuning, B = model yang sama + adapter LoRA (589.824 parameter terlatih, 0,8%); korpus 3.460 pasangan kalimat dari 440 abstrak *Jurnal Sistem Komputer dan Informatika (JSON)*; split 80/10/10 per `paper_id`; metrik utama chrF++ dan BLEU pada `test.csv` (359 kalimat, 44 paper), diuji dengan paired bootstrap 1.000 resample.
 
 **Case signature and baseline gap:** Domain akademik dengan kepadatan istilah teknis, akronim, dan kalimat bertingkat; data berupa satu paragraf per abstrak sehingga konteks lintas kalimat tidak dimodelkan. Selisih baseline terhadap LoRA sudah terukur: BLEU +4,1875 dan chrF++ +3,1846, keduanya p<0,001 (E-022).
 
@@ -200,6 +213,11 @@ Kalimat siap pakai untuk laporan: fine-tuning LoRA meningkatkan kualitas terjema
 | `data/processed/valid.csv` | Pemantauan saat latih, 318 pasangan / 44 paper | Passed (E-013) |
 | `data/processed/test.csv` | Holdout untuk semua perbandingan, 359 pasangan / 44 paper | Passed (E-013); terkunci, jangan diubah setelah baseline jalan |
 | `notebooks/01_build_corpus.ipynb` | Inspeksi hasil alignment sebelum dipakai | Not validated (belum dieksekusi) |
+| `notebooks/02_presentasi.ipynb` | Demo A/B baseline vs LoRA dan rekap skor untuk presentasi | Passed (commit 4783e6d; belum dijalankan ulang dari kernel bersih) |
+| `results/significance.json` | Hasil paired bootstrap baseline vs LoRA | Passed (E-022) |
+| `src/eda.py` | Hitung ulang statistik EDA dari `data/` | Passed (E-026; dijalankan lokal) |
+| `results/eda.json` | Keluaran EDA untuk presentasi dan audit | Passed (E-026) |
+| `presentase.py` | Skrip presentasi: metode, EDA, pre-processing, feature engineering, hasil analisis, jejak audit | Passed (E-027; dijalankan lokal tanpa torch) |
 | `tests/test_extract.py` | Uji ekstraksi abstrak | Not validated |
 | `data/processed/test_dummy.csv` | Uji pipeline evaluasi tanpa model | Passed (dibuat manual) |
 | `results/human_eval/penilaian_baseline.xlsx` | Lembar penilaian satu model; digantikan oleh versi A/B | Superseded |
@@ -233,6 +251,9 @@ Kalimat siap pakai untuk laporan: fine-tuning LoRA meningkatkan kualitas terjema
 - Uji bootstrap meresample kalimat, bukan paper, sehingga asumsi independensi antar-kalimat dilanggar ringan; batas bawah CI 3,08 masih jauh dari nol sehingga kesimpulan tidak berubah (E-022).
 - Sisi ID didominasi gaya penulisan abstrak yang seragam, sehingga kenaikan BLEU sebagian bisa berasal dari frasa klise dan bukan dari ketepatan istilah (E-016).
 - 22 dari 56 akronim di `test.csv` tidak pernah muncul di data latih, sehingga pengukuran konsistensi istilah harus memisahkan istilah terlihat dan tidak terlihat (E-014).
+- Angka EDA kini dapat direproduksi lewat `src/eda.py` (E-026); angka ad-hoc lama (E-014 s.d. E-017) sudah digantikan, terutama OOV/JSD dan kemiripan kosinus yang definisinya tidak tersimpan.
+- `notebooks/02_presentasi.ipynb` belum dijalankan ulang dari kernel bersih; `presentase.py` sudah berjalan lokal (E-027).
+- Penilaian manusia A/B (`results/human_eval/penilaian_ab.xlsx`) belum terisi karena menunggu 2–3 penilai di luar tim (D-008).
 
 ## Open Questions
 
@@ -244,4 +265,4 @@ Kalimat siap pakai untuk laporan: fine-tuning LoRA meningkatkan kualitas terjema
 
 ## Exact Next Action
 
-Tulis `notebooks/02_presentation.ipynb` yang menjalankan alur proyek dari atas ke bawah untuk presentasi: statistik korpus, tabel split, tabel baseline vs LoRA (36,4557/63,7265 vs 40,5944/66,9136), hasil uji signifikansi, dan tabel konsistensi istilah. Keluaran yang diharapkan: notebook 9-10 sel yang berjalan penuh dari kernel bersih dalam waktu di bawah lima menit tanpa melatih ulang model.
+Jalankan `python presentase.py` dari root repo sebelum presentasi (E-027) dan pastikan keluarannya cocok dengan `results/`. Pekerjaan tersisa: README singkat, Bab II–III proposal, dan penilaian manusia A/B (D-008).
