@@ -27,6 +27,9 @@ accelerate>=0.30
 scikit-learn>=1.3
 scipy>=1.11
 
+# pengujian
+pytest>=8
+
 # opsional
 # sentence-transformers>=3.0   untuk --aligner labse
 # unbabel-comet>=2.2           untuk --comet

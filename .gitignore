@@ -12,3 +12,7 @@ checkpoints/
 Thumbs.db
 
 *.tmp
+
+# hasil ekspor notebook dan uji coba
+notebooks/*.html
+results/smoke/

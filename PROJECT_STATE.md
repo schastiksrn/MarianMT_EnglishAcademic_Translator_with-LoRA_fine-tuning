@@ -218,6 +218,7 @@ Kalimat siap pakai untuk laporan: fine-tuning LoRA meningkatkan kualitas terjema
 | `src/eda.py` | Hitung ulang statistik EDA dari `data/` | Passed (E-026; dijalankan lokal) |
 | `results/eda.json` | Keluaran EDA untuk presentasi dan audit | Passed (E-026) |
 | `presentase.py` | Skrip presentasi: metode, EDA, pre-processing, feature engineering, hasil analisis, jejak audit | Passed (E-027; dijalankan lokal tanpa torch) |
+| `README.md` | Ringkasan proyek untuk pembaca baru: metode, hasil utama, struktur folder, cara menjalankan | Ditulis 2026-12-18; tautan lokal lolos `check_markdown_links.py` |
 | `tests/test_extract.py` | Uji ekstraksi abstrak | Not validated |
 | `data/processed/test_dummy.csv` | Uji pipeline evaluasi tanpa model | Passed (dibuat manual) |
 | `results/human_eval/penilaian_baseline.xlsx` | Lembar penilaian satu model; digantikan oleh versi A/B | Superseded |
@@ -265,4 +266,4 @@ Kalimat siap pakai untuk laporan: fine-tuning LoRA meningkatkan kualitas terjema
 
 ## Exact Next Action
 
-Jalankan `python presentase.py` dari root repo sebelum presentasi (E-027) dan pastikan keluarannya cocok dengan `results/`. Pekerjaan tersisa: README singkat, Bab II–III proposal, dan penilaian manusia A/B (D-008).
+Jalankan `python presentase.py` dari root repo sebelum presentasi (E-027) dan pastikan keluarannya cocok dengan `results/`. Pekerjaan tersisa: Bab II–III proposal dan penilaian manusia A/B (D-008).
