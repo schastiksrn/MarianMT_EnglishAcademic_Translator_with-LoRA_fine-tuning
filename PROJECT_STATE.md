@@ -1,7 +1,7 @@
 # Project State: UAS Pemrosesan Teks — Korpus Paralel EN–ID dan Fine-tuning LoRA MarianMT
 
 **Schema version:** 1.1
-**Last updated:** 2026-12-18
+**Last updated:** 2026-12-19
 **Status:** In Progress
 **Current phase:** Tahap 5 — analisis, presentasi, dan audit
 **Project type:** MIXED
@@ -226,7 +226,7 @@ Kalimat siap pakai untuk laporan: fine-tuning LoRA meningkatkan kualitas terjema
 | `results/human_eval/kunci_ab.csv` | Kunci pemetaan A/B untuk peneliti, jangan dibagikan ke penilai | Passed (50 baris) |
 | `results/baseline_marian/predictions.xlsx` | Versi Excel dari prediksi baseline untuk dibaca manual | Passed (359 baris, header beku, autofilter) |
 | `requirements.txt` | Dependensi untuk clone di Colab | Passed (resolusi pip dry-run) |
-| `docs/flow_2col.png` | Diagram alur Tahap 1–5 untuk laporan | Passed (render) |
+| `docs/flow_2col.png` | Diagram alur Tahap 1–5 untuk laporan; diperbarui 2026-12-19 mengikuti proses aktual (`valid.csv`, BLEU dan chrF++, 3 epoch tanpa early stopping, checkpoint chrF++ terbaik, tanpa penilaian manusia) | Passed (render) |
 | `.vscode/launch.json` | Konfigurasi run untuk evaluasi dan scraper | Not validated |
 
 ## Operational Monitoring

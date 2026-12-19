@@ -10,46 +10,52 @@ flowchart TD
         A6 -->|Ya| A8[Filter QC]
         A8 --> A9[Split by paper]
         A9 --> A10[(train.csv)]
-        A9 --> A11[(dev.csv)]
+        A9 --> A11[(valid.csv)]
         A9 --> A12[(test.csv)]
     end
 
     subgraph T2["TAHAP 2 - Evaluasi baseline (model belum dilatih)"]
         direction TB
         B1[Load MarianMT pretrained] --> B2[Terjemahkan test.csv]
-        B2 --> B3[Hitung BLEU chrF COMET]
+        B2 --> B3[Hitung BLEU dan chrF++]
         B3 --> B4[(Skor baseline)]
     end
 
-    subgraph T3["TAHAP 3 - Fine-tuning (model dilatih)"]
+    subgraph T3["TAHAP 3 - Fine-tuning LoRA (3 epoch, tanpa early stopping)"]
         direction TB
-        C1[Load train dan dev] --> C2[Latih model]
-        C2 --> C3{chrF dev naik?}
-        C3 -->|Ya| C4[Lanjut epoch berikut]
-        C4 --> C2
-        C3 -->|Tidak| C5[Early stopping]
-        C5 --> C6[(Model fine-tuned)]
+        C1[Load train.csv dan valid.csv] --> C2[Latih LoRA 1 epoch]
+        C2 --> C3[Evaluasi chrF++ di valid.csv]
+        C3 --> C4[Simpan checkpoint]
+        C4 --> C5{Epoch ke-3?}
+        C5 -->|Belum| C2
+        C5 -->|Ya| C6[Pilih checkpoint chrF++ terbaik]
+        C6 --> C7[(Model fine-tuned)]
     end
 
     subgraph T4["TAHAP 4 - Evaluasi akhir (model sudah dilatih)"]
         direction TB
         D1[Load model fine-tuned] --> D2[Terjemahkan test.csv sama]
-        D2 --> D3[Hitung skor akhir]
+        D2 --> D3[Hitung BLEU dan chrF++]
         D3 --> D4[(Skor model baru)]
     end
 
     subgraph T5["TAHAP 5 - Analisis"]
         direction TB
-        E1[Bandingkan Tahap 2 vs 4] --> E2[Uji signifikansi]
-        E2 --> E3[Ukur akurasi istilah]
-        E3 --> E4[Penilaian manusia]
-        E4 --> E5([Laporan])
+        E1[Bandingkan Tahap 2 vs 4] --> E2[Uji signifikansi paired bootstrap]
+        E2 --> E3[Evaluasi akurasi, konsistensi istilah, dan akronim]
+        E3 --> E4([Laporan])
     end
 
     A12 --> B1
     A10 --> C1
     A11 --> C1
     B4 ~~~ C1
-    C6 --> D1
+    C7 --> D1
     B4 --> E1
     D4 --> E1
+
+    style T1 fill:#fdf0f8,stroke:#d48fb0
+    style T2 fill:#e8f8fb,stroke:#7fc4d1
+    style T3 fill:#fff5eb,stroke:#e0a96d
+    style T4 fill:#e8f8fb,stroke:#7fc4d1
+    style T5 fill:#eefaf0,stroke:#8fc79a
